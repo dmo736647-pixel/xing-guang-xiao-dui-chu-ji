@@ -17,4 +17,4 @@ https://github.com/dmo736647-pixel/xing-guang-xiao-dui-chu-ji
 
 ## 版本
 
-当前版本：v7.0
+当前版本：v7.1

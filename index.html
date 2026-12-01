@@ -84,8 +84,8 @@
 
       /* ---------- HUD ---------- */
       #hud{ position:absolute; inset:0; pointer-events:none; }
-      #hud .hud-score, #hud .hud-mid, #hud .hud-bl, #hud #chargeHint{ opacity:0; transition:opacity .3s; }
-      #hud.on .hud-score, #hud.on .hud-mid, #hud.on .hud-bl, #hud.on #chargeHint{ opacity:1; }
+      #hud .hud-score, #hud .wave-chip, #hud .hud-bl, #hud #chargeHint{ opacity:0; transition:opacity .3s; }
+      #hud.on .hud-score, #hud.on .wave-chip, #hud.on .hud-bl, #hud.on #chargeHint{ opacity:1; }
       #sysBtns{
         position:absolute; top:calc(8px + env(safe-area-inset-top)); right:10px; z-index:36;
         display:flex; gap:8px; pointer-events:auto;
@@ -112,7 +112,6 @@
       }
       .hud-score .score-sub{ font-size:11px; font-weight:700; color:var(--ink-soft); margin-top:3px; display:flex; gap:10px; }
       .hud-score .score-sub b{ color:var(--ink); font-variant-numeric:tabular-nums; }
-      .hud-mid{ flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
       .wave-chip{
         padding:7px 18px 8px; font-weight:900; font-size:16px; border-radius:999px;
         display:flex; align-items:center; gap:8px; white-space:nowrap;
@@ -403,14 +402,6 @@
       /* portrait phones: status card moves under the score panel, wave pill
          tucks under the system buttons — nothing overlaps the touch cluster */
       @media (max-width:600px){
-        #hud .hud-mid{
-          display:flex; position:absolute; top:54px; right:0;
-          flex-direction:column; align-items:flex-end; gap:5px;
-        }
-        body.is-touch .hud-bl{
-          left:10px; width:202px;
-          top:calc(90px + env(safe-area-inset-top)); bottom:auto;
-        }
         #bossBar{ top:0; bottom:auto; left:0; right:0; transform:none; width:auto; padding:2px 10px 3px; border-radius:0; border-left:none; border-right:none; border-top:none; }
         #hud:has(#bossBar.on) .hud-top{ top:calc(24px + env(safe-area-inset-top)); }
         #hud:has(#bossBar.on) ~ #sysBtns{ top:calc(24px + env(safe-area-inset-top)); }
@@ -432,7 +423,6 @@
       @media (max-width:600px){
         .wave-chip{ font-size:12px; }
         .wave-chip .remain{ display:none; }
-        #hud .hud-mid{ top:58px; } /* clear the score pill: was grazing it by ~3px */
       }
       /* ---------- v6.8 FIX 1: phone controls + wider view ---------- */
       /* bigger joystick: base 128px -> 168px, knob 58px -> 76px (JS travel
@@ -489,6 +479,48 @@
         transition:opacity .4s ease; }
       .up-syn{ font-size:11px; font-weight:900; color:#0d7a3d; background:linear-gradient(180deg,#d8f7c5,#a9ec8f);
         border:2px solid #fff; border-radius:999px; padding:2px 8px; display:inline-block; margin-top:4px; }
+
+      /* ---------- v7.1 FIX 1: one single top row, side by side, nothing stacked ---------- */
+      /* Wave chip LEFT, HP strip in the middle, tiny score RIGHT — all in one ~28px
+         row pinned to the very top edge. The old two-row stack (wave row + HP
+         strip row = ~74px of blocked arena) is gone. Useless combat chrome is
+         deleted, not shrunk: coins/best/kills sub-line, combo chip, next-up hint.
+         XP is a 3px sliver under the HP bar (level-up still heals +18); energy
+         is a 3px sliver on desktop only — on touch the skill button's mask
+         already shows it. */
+      #hud .hud-top{ top:calc(4px + env(safe-area-inset-top)); left:8px; right:8px; padding-right:246px; display:flex; align-items:center; gap:6px; }
+      #hud .hud-top .wave-chip{ order:1; flex:0 0 auto; padding:4px 10px 5px; font-size:12px; }
+      #hud .hud-top .hud-bl{ order:2; flex:1 1 auto; min-width:0; max-width:330px; position:static; left:auto; right:auto; top:auto; bottom:auto; width:auto; transform:none; display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:2px; padding:4px 10px 5px; } /* v7.1b: align-items:stretch is essential — the old max-height:430px rule sets align-items:center on .hud-bl, which shrink-wraps the HP/XP/energy rows to ~4px wide in landscape */
+      #hud .hud-top .hud-bl .bl-row{ display:flex; align-items:center; gap:8px; }
+      #hud .hud-top .hud-bl .hearts{ margin-bottom:0; flex:0 0 auto; }
+      #hud .hud-top .hud-bl .heart{ width:16px; height:15px; }
+      #hud .hud-top .hud-bl .heart svg{ width:16px; height:15px; }
+      #hud .hud-top .hud-bl .bl-hp{ flex:1; height:8px; }
+      #hud .hud-top .hud-bl .bl-xp{ height:3px; border-width:1px; }
+      #hud .hud-top .hud-bl .bl-en{ height:3px; border-width:1px; }
+      #hud .hud-top .hud-score{ order:3; flex:0 0 auto; min-width:0; padding:3px 9px 4px; }
+      #hud .hud-top .hud-score .score-num{ font-size:14px; }
+      #hud .hud-score .score-sub{ display:none; } /* best/coins/kills live on the camp + game-over screens */
+      /* combo chip: centred just under the top row (desktop only; touch hides it) */
+      #hud .combo-chip{ position:absolute; top:calc(42px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%) scale(.8); }
+      #hud .combo-chip.on{ transform:translateX(-50%) scale(1); }
+      /* touch: hide the quality select in combat (frees the whole right side), shrink sys buttons */
+      body.is-touch #hud.on ~ #sysBtns #qualitySel{ display:none; }
+      body.is-touch #hud .hud-top{ padding-right:96px; }
+      body.is-touch #sysBtns .icon-btn{ width:38px; height:38px; min-height:38px; border-radius:12px; }
+      body.is-touch #sysBtns .icon-btn svg{ width:20px; height:20px; }
+      /* touch: XP + energy slivers hidden — the heal float text and the skill-button mask already show them */
+      body.is-touch #hud .hud-top .hud-bl .bl-xp, body.is-touch #hud .hud-top .hud-bl .bl-en{ display:none; }
+      /* owned-upgrades line on the portal screen */
+      .owned-line{ text-align:center; color:#fff; font-weight:700; font-size:13px; opacity:.92; margin:2px 0 12px; }
+      /* portrait phones: row wraps to two tight rows at the very top (wave+score, then HP strip) */
+      @media (max-width:600px){
+        #hud .hud-top{ flex-wrap:wrap; row-gap:4px; }
+        #hud .hud-top .hud-bl{ flex:1 1 100%; max-width:none; order:4; }
+        #hud:has(#bossBar.on) .hud-top{ top:calc(20px + env(safe-area-inset-top)); }
+      }
+      /* v7.1 FIX 2: the wave banner is gone — the wave chip already shows the wave */
+      #waveBanner{ display:none !important; }
       @media (max-height:430px){
         body.is-touch .hud-bl{ padding:3px 8px 4px; }
         body.is-touch .hud-bl .heart{ width:14px; height:13px; }
@@ -507,6 +539,15 @@
       <!-- HUD -->
       <div id="hud">
         <div class="hud-top">
+          <div class="panel wave-chip"><span id="floorTxt">微风草原</span><span id="waveTxt">第 1 层 · 第 1 波</span><span class="remain" id="remainTxt"></span></div>
+          <div class="panel hud-bl">
+            <div class="bl-row">
+              <div class="hearts" id="hearts"></div>
+              <div class="bar-track sm bl-hp"><div class="bar-fill ghost" id="hpGhost"></div><div class="bar-fill" id="hpFill"></div></div>
+            </div>
+            <div class="bar-track bl-xp"><div class="bar-fill" id="xpFill"></div></div>
+            <div class="bar-track bl-en"><div class="bar-fill" id="energyFill"></div></div>
+          </div>
           <div class="panel hud-score">
             <div class="score-num" id="scoreNum">0</div>
             <div class="score-sub">
@@ -515,23 +556,12 @@
               <span>击败 <b id="killNum">0</b></span>
             </div>
           </div>
-          <div class="hud-mid">
-            <div class="panel wave-chip"><span id="floorTxt">微风草原</span><span id="waveTxt">第 1 层 · 第 1 波</span><span class="remain" id="remainTxt"></span></div>
-            <div class="combo-chip" id="comboChip">连击 ×1.0</div>
-          </div>
         </div>
+        <div class="combo-chip" id="comboChip">连击 ×1.0</div>
 
         <div id="bossBar" class="panel">
           <div class="boss-name" id="bossName">星甲大王</div>
           <div class="bar-track"><div class="bar-fill" id="bossFill"></div></div>
-        </div>
-
-        <div class="panel hud-bl">
-          <div class="hearts" id="hearts"></div>
-          <div class="bar-row"><span class="bar-label">体力</span><div class="bar-track sm"><div class="bar-fill ghost" id="hpGhost"></div><div class="bar-fill" id="hpFill"></div></div></div>
-          <div class="bar-row"><span class="bar-label">经验</span><div class="bar-track sm"><div class="bar-fill" id="xpFill"></div></div></div>
-          <div class="bar-row"><span class="bar-label">大招</span><div class="bar-track sm"><div class="bar-fill" id="energyFill"></div></div></div>
-          <div class="next-up" id="nextUpTxt">清空这一波，选一个<b>星光强化</b></div>
         </div>
 
         <div id="chargeHint">WASD 移动 · 鼠标瞄准 · 按住左键蓄力 · 空格闪避 · Shift 大招</div>
@@ -583,7 +613,7 @@
 
       <!-- CAMP / MENU -->
       <div class="overlay" id="campOverlay">
-        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.0"><span class="vb-label">版本</span><span>v7.0</span></div>
+        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.1"><span class="vb-label">版本</span><span>v7.1</span></div>
         <div class="panel sheet">
           <h1>星光小队<span class="t-star">出击</span></h1>
           <p class="tagline">星星徽记的小队，亮晶晶的星星弹——打跑夜里的捣蛋怪！</p>
@@ -613,7 +643,7 @@
             <b>武器：</b>打败 Boss 后在传送门前换武器（共 10 把，各有打法）<br/>
             <b>手机：</b>左摇杆移动，右按钮开火 / 闪避 / 大招<br/>
             <b>电脑：</b>WASD 移动，鼠标瞄准，左键蓄力，空格闪避，Shift 大招<br/>
-            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显</span>
+            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显 · v7.1 续：顶部单行并排不遮视野、波次横幅取消、传送门可“不换武器”、武器专属词条换武器也继承、打击音更响亮</span>
           </div>
           <div class="coop-box" id="coopBox">
             <div class="coop-grid">
@@ -663,6 +693,7 @@
       <div class="overlay hidden" id="portalOverlay">
         <div>
           <div class="up-title"><div class="big" id="portalTitle">这一层清空啦！</div><div class="small" id="portalSub">下一层在等你</div></div>
+          <div class="owned-line" id="ownedLine"></div>
           <div class="up-cards" id="portalWeapons"></div>
           <div class="menu-btns" style="justify-content:center;margin-top:16px">
             <button class="btn btn-star" id="btnPortalEnter">进入下一层</button>
@@ -770,7 +801,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.master.connect(this.ctx.destination);
         this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.85; // v6.8: 0.9 -> 0.85, gentler on phone speakers
         this.sfxGain.connect(this.master);
-        this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.34;
+        this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.26; // v7.1: BGM down so hit feedback is heard, not just music
         this.musicGain.connect(this.master);
         // embedded CC0 loop ("Two Simple Game Music Loops" by qubodup, CC0) -> music bus
         try{
@@ -848,7 +879,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else { const base=660*v.det; this.tone(base,0.14,'triangle',0.15*v.gain,base*1.7*v.det); this.noise(0.05,0.05*v.gain,2600,1.4); }
       },
       chargeShot(){ const v=this.vary(); this.tone(300*v.det,0.3,'triangle',0.11*v.gain,900*v.det); this.tone(900*v.det,0.24,'triangle',0.16*v.gain,1800*v.det,0.02); this.noise(0.22,0.08*v.gain,700,0.7); },
-      hit(){ if(this.playBuf('hit',0.38,2800)) return; const v=this.vary(); this.noise(0.07,0.10*v.gain,rand(900,1500)*v.det,1.1); this.tone(rand(300,380)*v.det,0.07,'triangle',0.06*v.gain,180); },
+      hit(){ if(this.playBuf('hit',0.62,2800)){ this.tone(190,0.08,'triangle',0.20,90); this.noise(0.06,0.12,1200,1.0); return; } const v=this.vary(); this.noise(0.07,0.16*v.gain,rand(900,1500)*v.det,1.1); this.tone(rand(300,380)*v.det,0.07,'triangle',0.12*v.gain,180); this.tone(190,0.08,'triangle',0.20*v.gain,90); }, // v7.1: hit much louder + a low thump layer, so combat feedback is heard over the BGM
+      critHit(){ const v=this.vary(); this.tone(660*v.det,0.1,'triangle',0.24*v.gain,990*v.det); this.tone(990*v.det,0.14,'triangle',0.18*v.gain,1480*v.det,0.02); this.noise(0.08,0.14*v.gain,1800,1.0); },
       pop(combo){
         const v=this.vary();
         const base=(420+Math.min(combo,20)*28)*v.det;
@@ -2859,10 +2891,14 @@ function fireOrb(angle, charged){
       let buffMul=1;
       if(player.berserk>0 && player.hp<player.maxHp*0.4) buffMul*=1+0.3*player.berserk;
  if(player.dashBuff>0 && player.dashBuffT>0){ buffMul*=1+0.8*player.dashBuff; player.dashBuffT=0;}
-const moonMul = player.weapon==='moon'? 1+0.35*(player.moonEx||0): 1;
-const wandMul = player.weapon==='wand'? 1+0.3*(player.wandEx||0): 1;
-const sizeMul = (player.weapon==='moon'? 1+0.2*(player.moonEx||0): 1) * (player.weapon==='wand'? 1+0.1*(player.wandEx||0): 1);
-const n=player.multishot + (w.shots-1) + (player.weapon==='bow'?(player.bowEx||0):0) + (player.weapon==='fan'?(player.fanEx||0)*2:0);
+// v7.1: weapon-exclusive upgrades are the PLAYER's build — they keep working
+// after a weapon swap (the weapon's own trait stays weapon-bound, but an
+// upgrade you picked is yours). Moon/wand damage, bow/fan extra shots now
+// apply to any weapon.
+const moonMul = 1+0.35*(player.moonEx||0);
+const wandMul = 1+0.3*(player.wandEx||0);
+const sizeMul = (1+0.2*(player.moonEx||0)) * (1+0.1*(player.wandEx||0));
+const n=player.multishot + (w.shots-1) + (player.bowEx||0) + (player.fanEx||0)*2;
       for(let i=0;i<n;i++){
         const spread = n>1 ? (i-(n-1)/2)*(w.shots>1?w.spread:0.13) : 0;
         const a=angle+spread;
@@ -2943,11 +2979,12 @@ function damageMonster(m, dmg, kx, kz, crit, hitX, hitZ, noChain){
       if(player.rootOnHit>0 && !noChain && Math.random()<0.15+0.10*player.rootOnHit) applyRoot(m,1.5);
  if(player.burnOnHit>0){ m.burnT=3; m.burnDps=10*player.burnOnHit*(1+0.6*(player.inferno||0));}
       // v7.0 极寒冰封: hits have a chance to freeze the monster outright
-      if((player.deepfreeze||0)>0 && !noChain && Math.random()<0.12+0.06*player.deepfreeze) applyFreeze(m,1.2);
+      if(((player.deepfreeze||0)>0 || (player.frostEx||0)>0) && !noChain && Math.random()<0.12+0.06*(player.deepfreeze||0)+0.06*(player.frostEx||0)) applyFreeze(m,1.2); // v7.1: 极寒之心 boosts any freeze chance
  // 烈焰剑气 (sword exclusive): every slash leaves the monster burning
- if(player.weapon==='sword'&&(player.swordEx||0)>0){ m.burnT=Math.max(m.burnT||0,2.2); m.burnDps=Math.max(m.burnDps||0,9*player.swordEx); }
+ // v7.1: 烈焰剑气 (sword exclusive) now burns on any hit — the upgrade carries over after a weapon swap
+ if((player.swordEx||0)>0){ m.burnT=Math.max(m.burnT||0,2.2); m.burnDps=Math.max(m.burnDps||0,9*player.swordEx); }
  // v6.5 剧毒星弹: hits poison the monster — green bubbles, steady toxin damage
- if(player.poisonOnHit>0){ applyPoison(m, 7*player.poisonOnHit, 4); }
+ if(player.poisonOnHit>0){ applyPoison(m, 7*player.poisonOnHit*(1+0.6*(player.vineEx||0)), 4); if((player.vineEx||0)>0){ m.slowT=Math.max(m.slowT||0,1.1); m.slowMul=Math.min(m.slowMul||1,0.7); } } // v7.1: 藤蔓滋养 boosts any poison
  // v6.5 藤蔓法杖 trait: every seed hit poisons; 藤蔓滋养 makes the toxin stronger and slowing
  if(player.weapon==='vine'){ applyPoison(m, 6*(1+0.6*(player.vineEx||0)), 3.5);
    if((player.vineEx||0)>0){ m.slowT=Math.max(m.slowT||0,1.1); m.slowMul=Math.min(m.slowMul||1,0.7); } }
@@ -2958,16 +2995,16 @@ if((player.sparkChain||0)>0 && !noChain && Math.random()<0.10+0.08*player.sparkC
   if(near.length){ spawnBoltLine(m.pos,near[0].pos); AudioSys.chain(); damageMonster(near[0], dmg*0.45, 0, 0, false, null, null, true); floatText(near[0].pos,'电弧!','#ffd93c',15); }
 }
 // v6.9 月弓寒霜: bow hits chill hard, sometimes freeze
-if(player.weapon==='bow' && (player.bowFrost||0)>0){ m.slowT=Math.max(m.slowT||0,1.3); m.slowMul=Math.min(m.slowMul||1,0.6); if(Math.random()<0.08+0.07*player.bowFrost) applyFreeze(m,0.8); }
+if((player.bowFrost||0)>0){ m.slowT=Math.max(m.slowT||0,1.3); m.slowMul=Math.min(m.slowMul||1,0.6); if(Math.random()<0.08+0.07*player.bowFrost) applyFreeze(m,0.8); } // v7.1: 月弓寒霜 carries over to any weapon
 // v6.9 糖锤焦香: hammer hits leave a sweet scorch — the monster burns
-if(player.weapon==='hammer' && (player.hammerBurn||0)>0){ m.burnT=Math.max(m.burnT||0,2.4); m.burnDps=Math.max(m.burnDps||0,9*player.hammerBurn); }
+if((player.hammerBurn||0)>0){ m.burnT=Math.max(m.burnT||0,2.4); m.burnDps=Math.max(m.burnDps||0,9*player.hammerBurn); } // v7.1: 糖锤焦香 carries over to any weapon
 if(player.weapon==='frost'){ m.slowT=Math.max(m.slowT||0,1.4); m.slowMul=Math.min(m.slowMul||1,0.55);
    if(Math.random()<0.10+0.06*(player.frostEx||0)) applyFreeze(m, 0.9+0.25*(player.frostEx||0)+0.35*(player.frostShatter||0)); } // v6.8: 极寒碎裂冻得更久
 // chain lightning: on HIT (not only crit) — visible jagged arcs + paralysis
 if(player.chain>0 &&!noChain && Math.random()<0.45+0.15*player.chain){
 const near=monsters.filter(o=>o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<5.5)
-.sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,Math.min(1+player.chain+(player.thunderOverload||0),4));
-if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); applyStun(o,0.5+0.3*(player.thunderOverload||0)); damageMonster(o, dmg*0.4*(1+0.6*(player.thunderOverload||0)), 0, 0, false, null, null, true);});}
+.sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,Math.min(1+player.chain+(player.thunderEx||0)+(player.thunderOverload||0),5));
+if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); applyStun(o,0.5+0.3*(player.thunderOverload||0)); damageMonster(o, dmg*0.4*(1+0.25*(player.thunderEx||0)+0.6*(player.thunderOverload||0)), 0, 0, false, null, null, true); if(!o.dead && (player.thunderJudgement||0)>0 && Math.random()<0.3*player.thunderJudgement){ spawnSkyBolt(o); o.hp-=dmg*0.5; floatText(o.pos,'审判!','#ffd93c',17); }});}
 }
 // thunder staff: every hit arcs to the nearest neighbours, with bolt lines + stun
 if(player.weapon==='thunder' &&!noChain){
@@ -2990,14 +3027,14 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
       m.hp-=dmg; m.flash=1; m.kx+=kx; m.kz+=kz;
       if(crit){ G.shake=Math.max(G.shake,0.13); G.hitstop=Math.max(G.hitstop||0,0.025); }
       // v6.8 星陨暴击: 星星法杖暴击时, 小星星砸向附近一只怪兽
-      if(crit && player.weapon==='wand' && (player.wandMeteor||0)>0 && !noChain){
+      if(crit && (player.wandMeteor||0)>0 && !noChain){ // v7.1: 星陨暴击 triggers on any crit
         const near=monsters.filter(o=>o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<6).sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,1);
         if(near.length){ const o=near[0];
           spawnFadeSprite(o.pos.x,o.pos.y+1.6,o.pos.z,TEX.glowWarm,0xffd968,2.2,0.2,0);
           ringFx(o.pos.x,o.pos.z,0xffd968,1.4);
           damageMonster(o, dmg*0.8, 0, 0, false, null, null, true); floatText(o.pos,'星陨!','#ffd968',17); }
       }
-      AudioSys.hit();
+      AudioSys.hit(); if(crit) AudioSys.critHit();
       particles.burst(m.pos.x, m.pos.y+1, m.pos.z, (WEAPONS[player.weapon||'wand']||WEAPONS.wand).color, crit?10:5, 3.4, 0.45, 1.4);
       floatText(m.pos, String(Math.round(dmg)), crit?'#ffc93c':'#ffffff', crit?24:16);
       player.energy=Math.min(player.energyMax, player.energy + 2*player.energyGain);
@@ -3029,7 +3066,6 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
       AudioSys.roar();
       $('bossName').textContent=bossName()+' · 狂暴';
       $('bossFill').style.background='linear-gradient(90deg,#ff3b30,#ff8a5c)';
-      showWaveBanner(bossName()+'狂暴了！','速度、冲锋和弹幕都变强了，小心！');
       toast(bossName()+'狂暴了！');
       AudioSys.bossWarn();
       G.shake=Math.max(G.shake,0.45);
@@ -3496,18 +3532,11 @@ toast('星河落雨：'+targets.length+' 颗星星正在坠落！');
     function startWave(n){
       G.wave=n; G.spawnQueue=waveComposition(n); G.spawnTimer=0.5; G.waveActive=true;
       const isBoss=n%5===0;
-      showWaveBanner('第 '+G.floor+' 层 · 第 '+waveInFloor()+' 波', isBoss?'小心，'+bossName()+'来了！':pickWaveSub(n));
       if(isBoss) setTimeout(()=>AudioSys.bossWarn(),350);
       updateHUD();
     }
     function pickWaveSub(n){
       return ['圆滚滚的怪兽来啦','星星弹准备好！','别让它们碰到你','连击越高分越高','闪避的瞬间是无敌的'][n%5];
-    }
-    function showWaveBanner(big,sub){
-      $('wbBig').textContent=big; $('wbSub').textContent=sub||'';
-      const b=$('waveBanner'); b.classList.add('on');
-      clearTimeout(showWaveBanner._t);
-      showWaveBanner._t=setTimeout(()=>b.classList.remove('on'),1900);
     }
     function spawnMonster(type){
       const def=MON_DEFS[type];
@@ -3615,8 +3644,18 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       $('portalTitle').textContent='第 '+G.floor+' 层清空啦！';
       $('portalSub').textContent='下一层：'+nextTheme.name+' · '+nextBoss.name+' 在等你';
       $('btnPortalEnter').style.display='';
-      // weapon choice: 3 cards (not the current weapon); picking swaps immediately
+      // v7.1: show the player's whole build, so a weapon swap never feels like the upgrades vanished
+      const owned=Object.entries(player.upgrades).map(([id,lv])=>{ const u=UPGRADES.find(x=>x.id===id); return u?u.name+(lv>1?' Lv'+lv:''):id; });
+      $('ownedLine').textContent = owned.length? ('已拥有词条：'+owned.join(' · ')+'（换武器也全部保留）') : '还没有词条，先打一层攒点强化吧';
+      // weapon choice: explicit "keep weapon" card first (selected by default),
+      // then 3 cards (not the current weapon); picking swaps immediately
       const box=$('portalWeapons'); box.innerHTML='';
+      const keep=document.createElement('div'); keep.className='panel up-card sel'; keep.setAttribute('role','button');
+      keep.innerHTML=`<div class="up-ico">${UP_ICONS[WEAPONS[player.weapon].ico]||UP_ICONS.star}</div><div class="up-name">不换武器</div><div class="up-desc">继续用 ${WEAPONS[player.weapon].name}，全部词条都保留</div><div class="up-lv">保持现状</div>`;
+      keep.addEventListener('click',()=>{ if(G.mode!=='portal') return;
+        box.querySelectorAll('.up-card').forEach(c=>c.classList.remove('sel')); keep.classList.add('sel');
+        toast('保持 '+WEAPONS[player.weapon].name+'！'); });
+      box.appendChild(keep);
       const pool=Object.keys(WEAPONS).filter(w=>w!==player.weapon);
       for(let i=0;i<3&&pool.length;i++){
         const id=pool.splice(randi(0,pool.length-1),1)[0];
@@ -3693,30 +3732,30 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
 { id:'skillyuan', hero:'yuan', name:'星愿治愈', desc:'星愿绽放回复与伤害 +35%', max:3, ico:'heal', apply(){ player.skillPower*=1.35;}},
 { id:'skillrange', hero:'yuan', name:'星愿扩大', desc:'星愿绽放范围 +25%，冻慢更久', max:3, ico:'ult', apply(){ player.skillRange*=1.25;}},
 { id:'bloomshield', hero:'yuan', name:'星愿守护', desc:'星愿绽放后获得 2.5 秒星光护盾，期间不受伤害', max:1, ico:'shield', apply(){ player.bloomShield=1;}},
-{ id:'thunderex', weapon:'thunder', name:'雷霆万钧', desc:'闪电链多电 1 只怪，电弧伤害 +25%', max:2, ico:'bolt', apply(){ player.thunderEx=(player.thunderEx||0)+1;}},
-{ id:'moonex', weapon:'moon', name:'月刃风暴', desc:'月刃伤害 +35%，月刃变大 20%，回旋更快', max:3, ico:'moon', apply(){ player.moonEx=(player.moonEx||0)+1;}},
-{ id:'bowex', weapon:'bow', name:'月光箭雨', desc:'长弓每次多射一支箭', max:2, ico:'bow', apply(){ player.bowEx=(player.bowEx||0)+1;}},
-{ id:'wandex', weapon:'wand', name:'星杖共鸣', desc:'星星法杖伤害 +30%，星星弹变大 10%，追踪更灵', max:3, ico:'star', apply(){ player.wandEx=(player.wandEx||0)+1;}},
-{ id:'hammerex', weapon:'hammer', name:'糖锤震荡', desc:'重锤落地时震伤周围一圈怪兽，范围每级更大', max:3, ico:'hammer', apply(){ player.hammerEx=(player.hammerEx||0)+1;}},
-{ id:'blasterex', weapon:'blaster', name:'泡泡爆裂', desc:'泡泡弹命中时爆开，溅伤旁边一圈怪兽', max:3, ico:'blaster', apply(){ player.blasterEx=(player.blasterEx||0)+1;}},
-{ id:'swordex', weapon:'sword', name:'烈焰剑气', desc:'星剑的每一斩都点燃怪兽，持续燃烧掉血', max:3, ico:'sword', apply(){ player.swordEx=(player.swordEx||0)+1;}},
-{ id:'fanex', weapon:'fan', name:'雪扇纷飞', desc:'折扇每次多扇出 2 片雪花', max:2, ico:'fan', apply(){ player.fanEx=(player.fanEx||0)+1;}},
-{ id:'vineex', weapon:'vine', name:'藤蔓滋养', desc:'藤蔓法杖的毒伤 +60%，中毒的怪兽还会被藤蔓拖慢', max:2, ico:'vine', apply(){ player.vineEx=(player.vineEx||0)+1;}},
-{ id:'frostex', weapon:'frost', name:'极寒之心', desc:'冰晶魔杖冻住怪兽的机会大幅提升，冻结也更久', max:2, ico:'snow', apply(){ player.frostEx=(player.frostEx||0)+1;}},
+{ id:'thunderex', weapon:'thunder', name:'雷霆万钧', desc:'闪电链多电 1 只怪，电弧伤害 +25%（换武器也生效）', max:2, ico:'bolt', apply(){ player.thunderEx=(player.thunderEx||0)+1;}},
+{ id:'moonex', weapon:'moon', name:'月刃风暴', desc:'月刃伤害 +35%，月刃变大 20%，回旋更快（换武器也生效）', max:3, ico:'moon', apply(){ player.moonEx=(player.moonEx||0)+1;}},
+{ id:'bowex', weapon:'bow', name:'月光箭雨', desc:'长弓每次多射一支箭（换武器也生效）', max:2, ico:'bow', apply(){ player.bowEx=(player.bowEx||0)+1;}},
+{ id:'wandex', weapon:'wand', name:'星杖共鸣', desc:'星星法杖伤害 +30%，星星弹变大 10%，追踪更灵（换武器也生效）', max:3, ico:'star', apply(){ player.wandEx=(player.wandEx||0)+1;}},
+{ id:'hammerex', weapon:'hammer', name:'糖锤震荡', desc:'重锤落地时震伤周围一圈怪兽，范围每级更大（换武器也生效）', max:3, ico:'hammer', apply(){ player.hammerEx=(player.hammerEx||0)+1;}},
+{ id:'blasterex', weapon:'blaster', name:'泡泡爆裂', desc:'泡泡弹命中时爆开，溅伤旁边一圈怪兽（换武器也生效）', max:3, ico:'blaster', apply(){ player.blasterEx=(player.blasterEx||0)+1;}},
+{ id:'swordex', weapon:'sword', name:'烈焰剑气', desc:'星剑的每一斩都点燃怪兽，持续燃烧掉血（换武器也生效）', max:3, ico:'sword', apply(){ player.swordEx=(player.swordEx||0)+1;}},
+{ id:'fanex', weapon:'fan', name:'雪扇纷飞', desc:'折扇每次多扇出 2 片雪花（换武器也生效）', max:2, ico:'fan', apply(){ player.fanEx=(player.fanEx||0)+1;}},
+{ id:'vineex', weapon:'vine', name:'藤蔓滋养', desc:'藤蔓法杖的毒伤 +60%，中毒的怪兽还会被藤蔓拖慢（换武器也生效）', max:2, ico:'vine', apply(){ player.vineEx=(player.vineEx||0)+1;}},
+{ id:'frostex', weapon:'frost', name:'极寒之心', desc:'冰晶魔杖冻住怪兽的机会大幅提升，冻结也更久（换武器也生效）', max:2, ico:'snow', apply(){ player.frostEx=(player.frostEx||0)+1;}},
       // v6.8 NEW: 8 more upgrades — 60 total. Every one has a visible in-world effect.
       { id:'rootshot', elem:'vine', tier:2, req:'vineroot', name:'紧束星弹', desc:'命中时 25% 用藤蔓缠住怪兽 1.5 秒，动弹不得（每级 +10%）', max:3, ico:'vine', apply(){ player.rootOnHit=(player.rootOnHit||0)+1;}},
       { id:'starfall', name:'流星召唤', desc:'每 18 秒召唤 3 颗流星，砸向随机的怪兽', max:3, ico:'ult', apply(){ player.starfall=(player.starfall||0)+1; player.starfallT=3;}},
       { id:'vitality', name:'糖果体魄', desc:'体力上限 +20，并立即回复 20 点体力', max:4, ico:'heart', apply(){ player.maxHp+=20; player.hp=Math.min(player.maxHp,player.hp+20); updateHUD();}},
       { id:'ember', elem:'fire', tier:2, req:'burn', name:'余烬飞溅', desc:'点燃的怪兽死时爆出火星，烧伤旁边一圈怪', max:3, ico:'flame', apply(){ player.ember=(player.ember||0)+1;}},
-      { id:'thunderjudge', weapon:'thunder', name:'雷霆审判', desc:'雷霆法杖的闪电链命中时，30% 再劈一道天雷', max:2, ico:'bolt', apply(){ player.thunderJudgement=(player.thunderJudgement||0)+1;}},
-      { id:'vinestrangle', weapon:'vine', elem:'vine', tier:3, req:'rootshot', name:'藤蔓绞杀', desc:'被藤蔓缠住的怪兽持续掉血，每秒 12 点', max:3, ico:'vine', apply(){ player.vineStrangle=(player.vineStrangle||0)+1;}},
-      { id:'frostshatter', weapon:'frost', name:'极寒碎裂', desc:'冻住的怪兽受到的伤害 +50%，冻结时间也更久', max:2, ico:'snow', apply(){ player.frostShatter=(player.frostShatter||0)+1;}},
-      { id:'wandmeteor', weapon:'wand', name:'星陨暴击', desc:'星星法杖暴击时，掉落小星星砸向附近一只怪兽', max:2, ico:'star', apply(){ player.wandMeteor=(player.wandMeteor||0)+1;}},
+      { id:'thunderjudge', weapon:'thunder', name:'雷霆审判', desc:'雷霆法杖的闪电链命中时，30% 再劈一道天雷（换武器也生效）', max:2, ico:'bolt', apply(){ player.thunderJudgement=(player.thunderJudgement||0)+1;}},
+      { id:'vinestrangle', weapon:'vine', elem:'vine', tier:3, req:'rootshot', name:'藤蔓绞杀', desc:'被藤蔓缠住的怪兽持续掉血，每秒 12 点（换武器也生效）', max:3, ico:'vine', apply(){ player.vineStrangle=(player.vineStrangle||0)+1;}},
+      { id:'frostshatter', weapon:'frost', name:'极寒碎裂', desc:'冻住的怪兽受到的伤害 +50%，冻结时间也更久（换武器也生效）', max:2, ico:'snow', apply(){ player.frostShatter=(player.frostShatter||0)+1;}},
+      { id:'wandmeteor', weapon:'wand', name:'星陨暴击', desc:'星星法杖暴击时，掉落小星星砸向附近一只怪兽（换武器也生效）', max:2, ico:'star', apply(){ player.wandMeteor=(player.wandMeteor||0)+1;}},
       // v6.9 NEW: 4 more upgrades — 64 total, each with a visible bolt / burn / freeze / poison-cloud effect.
       { id:'poisonbloom', elem:'poison', tier:2, req:'poison', name:'毒雾绽放', desc:'中毒的怪兽死时爆开一团毒雾，旁边一圈怪也中毒并被拖慢', max:3, ico:'poison', apply(){ player.poisonBloom=(player.poisonBloom||0)+1;}},
       { id:'sparkchain', elem:'lightning', tier:2, req:'chain', name:'星火电弧', desc:'命中时有机会弹出一道小闪电，电到最近的另一只怪兽', max:3, ico:'bolt', apply(){ player.sparkChain=(player.sparkChain||0)+1;}},
-      { id:'bowfrost', weapon:'bow', name:'月弓寒霜', desc:'月光长弓的箭带寒气：怪兽被拖慢，还有机会被直接冻住', max:2, ico:'snow', apply(){ player.bowFrost=(player.bowFrost||0)+1;}},
-      { id:'hammerburn', weapon:'hammer', name:'糖锤焦香', desc:'糖果重锤砸中会留下焦香火焰，怪兽持续燃烧掉血', max:2, ico:'flame', apply(){ player.hammerBurn=(player.hammerBurn||0)+1;}},
+      { id:'bowfrost', weapon:'bow', name:'月弓寒霜', desc:'月光长弓的箭带寒气：怪兽被拖慢，还有机会被直接冻住（换武器也生效）', max:2, ico:'snow', apply(){ player.bowFrost=(player.bowFrost||0)+1;}},
+      { id:'hammerburn', weapon:'hammer', name:'糖锤焦香', desc:'糖果重锤砸中会留下焦香火焰，怪兽持续燃烧掉血（换武器也生效）', max:2, ico:'flame', apply(){ player.hammerBurn=(player.hammerBurn||0)+1;}},
       // v7.0 NEW: synergy tier-3 capstones + ice tier-2 — 69 total.
       // Each element now has a 3-tier chain; picking a tier unlocks the next,
       // and the offer screen weights same-element upgrades so the build specialises.
@@ -3763,7 +3802,7 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       if(G.mode!=='playing') return;
       G.mode='upgrade';
       document.body.classList.add('portal-open');
- const avail=UPGRADES.filter(u=>(player.upgrades[u.id]||0)<u.max && (!u.hero||u.hero===player.kind) && (!u.weapon||u.weapon===player.weapon) && (!u.req||(player.upgrades[u.req]||0)>0));
+ const avail=UPGRADES.filter(u=>(player.upgrades[u.id]||0)<u.max && (!u.hero||u.hero===player.kind) && (!u.req||(player.upgrades[u.req]||0)>0)); // v7.1: no weapon gate — upgrades you pick keep working after a weapon swap, so they can be offered with any weapon
       // v7.0 synergy: same-element upgrades (owned element, or the next tier
       // of a chain the player started) weigh 3x, and at least one synergy
       // card is offered whenever one exists — the build specialises.
@@ -3841,7 +3880,6 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       const efrac=player.energy/player.energyMax;
       $('skillMask').style.height=((1-efrac)*100)+'%';
       $('btnSkill').classList.toggle('ready',efrac>=1);
-      $('nextUpTxt').innerHTML = G.waveActive ? '清空这一波，选一个<b>星光强化</b>' : '准备下一波…';
       const skBtn=$('btnSkill')&&$('btnSkill').querySelector('.tb-txt');
       if(skBtn) skBtn.textContent=HERO_DEFS[player.kind].skill.name;
     }
@@ -4284,7 +4322,7 @@ if(ud.icoPoison) ud.icoPoison.visible=true;
 }
 if(ud.vines){ ud.vines.visible=(m.rootT||0)>0;
   // v6.8: rooted monsters keep puffing green spores, so the root reads even at a glance
-  if(ud.vines.visible && Math.random()<0.3) particles.burst(m.pos.x+rand(-0.4,0.4),0.35,m.pos.z+rand(-0.4,0.4),0x58d68f,1,0.7,0.4,0.9);
+  if(ud.vines.visible && Math.random()<0.45) particles.burst(m.pos.x+rand(-0.4,0.4),0.35,m.pos.z+rand(-0.4,0.4),0x58d68f,1,0.7,0.4,0.9);
 }
 if(m.frozen<=0 && m.slowT<=0 && ud.icoFreeze) ud.icoFreeze.visible=false;
 if(m.stunT<=0 && ud.icoStun) ud.icoStun.visible=false;
@@ -4295,11 +4333,11 @@ if(m.slowT<=0 && ud.icoSlow) ud.icoSlow.visible=false;
 // attached status props: ice shell / body flames / circling stun stars
 if(ud.aura) ud.aura.material.opacity=0.14+0.05*Math.sin(G.time*3+(m.phase||0)*7);
 if(ud.iceShell) ud.iceShell.visible=m.frozen>0;
-if(m.frozen>0 && Math.random()<0.3) particles.burst(m.pos.x+rand(-0.4,0.4),m.pos.y+1+rand(0,0.6),m.pos.z,0x9adcff,1,0.9,0.4,1.1); // v7.0: frozen monsters shed ice crystals
-if(ud.flames) ud.flames.forEach((f,i)=>{ f.visible=m.burnT>0; if(f.visible){ const s=0.55+Math.sin(G.time*13+i*2.1)*0.13; f.scale.set(s,s*1.3,1); } });
+if(m.frozen>0 && Math.random()<0.45) particles.burst(m.pos.x+rand(-0.4,0.4),m.pos.y+1+rand(0,0.6),m.pos.z,0x9adcff,1,0.9,0.4,1.1); // v7.1: frozen monsters shed ice crystals more often
+if(ud.flames) ud.flames.forEach((f,i)=>{ f.visible=m.burnT>0; if(f.visible){ const s=0.68+Math.sin(G.time*13+i*2.1)*0.15; f.scale.set(s,s*1.3,1); } });
 if(ud.stunStars){ const on=m.stunT>0; ud.stunStars.visible=on;
   if(on){ ud.stunStars.children.forEach((st,i)=>{ const a=G.time*4.2+i*(TAU/3); st.position.set(Math.cos(a)*0.36,Math.sin(G.time*5+i*1.7)*0.05,Math.sin(a)*0.36); st.rotation.z=G.time*3+i; });
-    if(Math.random()<0.35) particles.burst(m.pos.x+rand(-0.4,0.4),m.pos.y+2.1,m.pos.z+rand(-0.4,0.4),0xfff3a0,1,0.8,0.25,0.4); } }
+    if(Math.random()<0.5) particles.burst(m.pos.x+rand(-0.4,0.4),m.pos.y+2.1,m.pos.z+rand(-0.4,0.4),0xfff3a0,1,0.8,0.25,0.4); } }
 if(m.burnT<=0 && m.frozen<=0 && m.stunT<=0 && m.slowT<=0 && (m.rootT||0)<=0 && !(m.poisonT>0)){ // v6.8: reset must not fire while rooted
 if(mat){ mat.color.copy(base); mat.emissive.setHex(ud.origColor||0xffffff); mat.emissiveIntensity=0.06+m.flash*0.75;}
 if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity=(m.phase2?0.65:0.35)+m.flash*0.8;}
@@ -4390,9 +4428,9 @@ m.orbitCd=Math.max(0,(m.orbitCd||0)-dt);
 if(m.burnT>0){
 m.burnT-=dt; const bdps=m.burnDps||0; m.hp-=bdps*dt; m.burnAcc=(m.burnAcc||0)+bdps*dt;
 m.burnFxT=(m.burnFxT||0)-dt;
-if(m.burnFxT<=0){ m.burnFxT=0.10;
-spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.9+rand(0,0.5),m.pos.z,TEX.flame,0xff8a3c,0.8,0.6,1.9);
-particles.burst(m.pos.x,m.pos.y+1,m.pos.z,0xff8a3c,3,1.8,0.35,1);}
+if(m.burnFxT<=0){ m.burnFxT=0.08;
+spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.9+rand(0,0.5),m.pos.z,TEX.flame,0xff8a3c,1.0,0.6,1.9);
+particles.burst(m.pos.x,m.pos.y+1,m.pos.z,0xff8a3c,4,1.8,0.35,1);}
 m.burnNumT=(m.burnNumT||0)-dt;
 if(m.burnNumT<=0 && m.burnAcc>=1){ m.burnNumT=0.5; floatText(m.pos,'-'+Math.round(m.burnAcc),'#ff8a3c',14); m.burnAcc=0;}
 if(m.hp<=0){ burnDead.push(m); continue;}
@@ -4401,9 +4439,9 @@ if(m.hp<=0){ burnDead.push(m); continue;}
 if(m.poisonT>0){
 const pdps=m.poisonDps||0; m.hp-=pdps*dt; m.poisonAcc=(m.poisonAcc||0)+pdps*dt;
 m.poisonFxT=(m.poisonFxT||0)-dt;
-if(m.poisonFxT<=0){ m.poisonFxT=0.12;
-spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.7+rand(0,0.6),m.pos.z,TEX.poison,0x58d68f,0.62,0.55,1.4);
-particles.burst(m.pos.x,m.pos.y+0.8,m.pos.z,0x58d68f,2,1.1,0.4,1.2);}
+if(m.poisonFxT<=0){ m.poisonFxT=0.10;
+spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.7+rand(0,0.6),m.pos.z,TEX.poison,0x58d68f,0.8,0.55,1.4);
+particles.burst(m.pos.x,m.pos.y+0.8,m.pos.z,0x58d68f,3,1.1,0.4,1.2);}
 m.poisonNumT=(m.poisonNumT||0)-dt;
 if(m.poisonNumT<=0 && m.poisonAcc>=1){ m.poisonNumT=0.5; floatText(m.pos,'-'+Math.round(m.poisonAcc),'#58d68f',13); m.poisonAcc=0;}
 if(m.hp<=0){ burnDead.push(m); continue;}
@@ -4752,11 +4790,21 @@ switch(p.fx){
               const kb=p.lvl?7:3.2, vl=Math.hypot(p.vx,p.vz)||1;
               damageMonster(m,p.dmg,p.vx/vl*kb,p.vz/vl*kb,p.crit,p.pos.x,p.pos.z);
               // splash signatures: the hammer THUDS into the pack, upgraded bubbles POP
+              // v7.1: 糖锤震荡 / 泡泡爆裂 carry over — the splash is the UPGRADE's
+              // effect, so any projectile hit can slam/splash once you own it
               if(p.fx==='orb'){
                 const sr=1.5+(player.hammerEx||0)*0.35;
                 [...monsters].forEach(o=>{ if(o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<sr) damageMonster(o,p.dmg*0.45,(o.pos.x-m.pos.x)*2,(o.pos.z-m.pos.z)*2,false,null,null,true); });
                 ringFx(m.pos.x,m.pos.z,0xff7fab,sr+0.5);
+              } else if((player.hammerEx||0)>0){
+                const sr=1.2+(player.hammerEx||0)*0.35;
+                [...monsters].forEach(o=>{ if(o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<sr) damageMonster(o,p.dmg*0.3*player.hammerEx,(o.pos.x-m.pos.x)*1.6,(o.pos.z-m.pos.z)*1.6,false,null,null,true); });
+                ringFx(m.pos.x,m.pos.z,0xff7fab,sr+0.4);
               } else if(p.fx==='bubble'&&(player.blasterEx||0)>0){
+                const sr=1.25;
+                [...monsters].forEach(o=>{ if(o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<sr) damageMonster(o,p.dmg*0.35*player.blasterEx,(o.pos.x-m.pos.x)*1.6,(o.pos.z-m.pos.z)*1.6,false,null,null,true); });
+                ringFx(m.pos.x,m.pos.z,0x9adcff,sr+0.3);
+              } else if((player.blasterEx||0)>0){
                 const sr=1.25;
                 [...monsters].forEach(o=>{ if(o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<sr) damageMonster(o,p.dmg*0.35*player.blasterEx,(o.pos.x-m.pos.x)*1.6,(o.pos.z-m.pos.z)*1.6,false,null,null,true); });
                 ringFx(m.pos.x,m.pos.z,0x9adcff,sr+0.3);
@@ -5503,7 +5551,7 @@ podiumVis(){ const p=decorGroup.getObjectByName('podium'), r=decorGroup.getObjec
         return { display:el.style.display, w:el.offsetWidth, h:el.offsetHeight,
           narrow:layer?layer.classList.contains('narrow'):null,
           bars:document.querySelectorAll('#hpBars .hpbar').length }; },
-version:'7.0'
+version:'7.1'
     };
     // auto-pick upgrade / enter portal while bot is on (checked via interval)
     setInterval(()=>{ if(G.bot&&G.mode==='upgrade') window.__SG.pickUpgrade(); if(G.bot&&G.mode==='portal') window.__SG.enterPortal(); },600);
