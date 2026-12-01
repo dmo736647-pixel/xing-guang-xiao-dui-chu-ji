@@ -45,9 +45,9 @@
       /* v6.5: NO frame, NO dark track, NO shadow — the bar is only two thin
          colour segments (lost HP = soft white, remaining HP = green/amber/red),
          so there is no black block left that could cover the monster. */
-      #hpBars .hpbar{ position:absolute; left:0; top:0; width:26px; height:3px; border-radius:999px; overflow:hidden;
+      #hpBars .hpbar{ position:absolute; left:0; top:0; width:20px; height:2px; border-radius:999px; overflow:hidden;
         background:transparent; border:none; box-shadow:none; }
-      #hpBars.narrow .hpbar{ width:22px; height:3px; }
+      #hpBars.narrow .hpbar{ width:20px; height:2px; }
       #hpBars .hpbar>i{ position:absolute; left:0; top:0; height:100%; border-radius:999px; }
       #hpBars .hpbar>.ghost{ background:rgba(255,255,255,.75); }
       #hpBars .hpbar>.fill{ background:#4ade80; }
@@ -128,15 +128,17 @@
       }
       .combo-chip.on{ opacity:1; transform:scale(1); }
       .hud-btns{ display:flex; gap:8px; pointer-events:auto; }
-      /* boss bar */
+      /* v7.0 boss bar: NEVER in the middle of the screen. Landscape/desktop:
+         a slim strip pinned to the BOTTOM edge (between joystick and buttons,
+         clear of hero, monsters and arena centre). Portrait: a 14px strip on
+         the very TOP edge, HUD pushed down below it. Name is tiny, inline. */
       #bossBar{
-        position:absolute; top:calc(104px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
-        width:min(520px,62vw); padding:6px 14px 7px; display:none;
+        position:absolute; top:auto; bottom:calc(8px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
+        width:min(460px,46vw); padding:4px 12px 5px; display:none; z-index:6;
       }
-      /* while the boss bar is up, toasts drop below it instead of covering it */
-      #hud:has(#bossBar.on) ~ #toasts{ top:calc(176px + env(safe-area-inset-top)); }
-      #bossBar.on{ display:block; }
-      #bossBar .boss-name{ font-weight:900; font-size:13px; text-align:center; margin-bottom:3px; }
+      #bossBar.on{ display:flex; align-items:center; gap:8px; }
+      #bossBar .boss-name{ font-weight:900; font-size:11px; margin:0; white-space:nowrap; }
+      #bossBar .bar-track{ flex:1; height:6px; border-width:1px; }
       .bar-track{ height:8px; border-radius:999px; background:rgba(58,52,101,.18); overflow:hidden; border:2px solid rgba(255,255,255,.9); }
       .bar-fill{ height:100%; border-radius:999px; transition:width .18s ease; }
       #bossFill{ background:linear-gradient(90deg,#ff7d6b,#ffc93c); width:100%; }
@@ -409,7 +411,9 @@
           left:10px; width:202px;
           top:calc(90px + env(safe-area-inset-top)); bottom:auto;
         }
-        #bossBar{ top:calc(212px + env(safe-area-inset-top)); width:min(480px,86vw); }
+        #bossBar{ top:0; bottom:auto; left:0; right:0; transform:none; width:auto; padding:2px 10px 3px; border-radius:0; border-left:none; border-right:none; border-top:none; }
+        #hud:has(#bossBar.on) .hud-top{ top:calc(24px + env(safe-area-inset-top)); }
+        #hud:has(#bossBar.on) ~ #sysBtns{ top:calc(24px + env(safe-area-inset-top)); }
         #rotateHint{ top:auto; bottom:calc(230px + env(safe-area-inset-bottom)); }
       }
       /* narrow landscape (e.g. 667px wide): shrink the top HUD so the wave
@@ -473,12 +477,32 @@
       body.rotated.is-touch .hud-bl .bar-row:nth-child(3){ display:none; }
       body.rotated.is-touch .hud-bl .bar-row .bar-label{ width:24px; font-size:10px; }
       body.rotated.is-touch .hud-bl .next-up{ display:none; }
+      /* ---------- v7.0 FIX 1: top of the screen stays clean in combat ---------- */
+      body.is-touch .hud-score .score-sub{ display:none; } /* coins/best/kills hidden in combat; still shown on menu stats */
+      body.is-touch .hud-score{ padding:4px 10px 5px; min-width:0; }
+      body.is-touch .hud-score .score-num{ font-size:16px; }
+      body.is-touch .wave-chip{ font-size:11px; padding:4px 10px 5px; gap:5px; }
+      body.is-touch .wave-chip .remain{ display:none; }
+      body.is-touch .combo-chip{ display:none; } /* combo already pops as float text; top stays clean */
+      #boltFlash{ position:absolute; inset:0; pointer-events:none; z-index:4; opacity:0;
+        background:radial-gradient(ellipse at 50% 28%, rgba(255,244,160,.5), rgba(255,244,160,0) 70%);
+        transition:opacity .4s ease; }
+      .up-syn{ font-size:11px; font-weight:900; color:#0d7a3d; background:linear-gradient(180deg,#d8f7c5,#a9ec8f);
+        border:2px solid #fff; border-radius:999px; padding:2px 8px; display:inline-block; margin-top:4px; }
+      @media (max-height:430px){
+        body.is-touch .hud-bl{ padding:3px 8px 4px; }
+        body.is-touch .hud-bl .heart{ width:14px; height:13px; }
+        body.is-touch .hud-bl .heart svg{ width:14px; height:13px; }
+        body.is-touch .hud-bl .bar-row .bar-label{ font-size:9px; width:20px; }
+        body.is-touch .hud-bl .bar-track.sm{ height:6px; }
+      }
     </style>
   </head>
   <body>
     <div id="rotateWrap">
       <div id="scene"></div>
       <div id="hpBars" aria-hidden="true"></div>
+      <div id="boltFlash" aria-hidden="true"></div>
 
       <!-- HUD -->
       <div id="hud">
@@ -559,7 +583,7 @@
 
       <!-- CAMP / MENU -->
       <div class="overlay" id="campOverlay">
-        <div class="version-badge" id="versionBadge" aria-label="当前版本 v6.9"><span class="vb-label">版本</span><span>v6.9</span></div>
+        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.0"><span class="vb-label">版本</span><span>v7.0</span></div>
         <div class="panel sheet">
           <h1>星光小队<span class="t-star">出击</span></h1>
           <p class="tagline">星星徽记的小队，亮晶晶的星星弹——打跑夜里的捣蛋怪！</p>
@@ -583,14 +607,13 @@
           </div>
           <div class="team-line" id="teamLine" style="display:none">小队总分 <b id="teamTotal">0</b>（你 + 队友）</div>
           <div class="howto" id="howtoBox">
-            <b>怎么玩：</b>用星星弹打中圆滚滚的怪兽，清空一波就能三选一强化自己；每 5 波有一只大 Boss。打败 Boss 会出现传送门，通往下一层新场景（草原、糖果沼泽、黑森林、城堡大厅、火山轮换），每层 Boss 都不一样。<br/>
-            <b>武器：</b>打败 Boss 后可以在传送门前换一把武器——星星法杖、糖果重锤、月光长弓、泡泡连射枪、烈焰星剑、雪花折扇、雷霆法杖、月刃回旋镖、藤蔓法杖、冰晶魔杖，各有不同打法。<br/>
-            <b>元素：</b>强化里有火焰、闪电、冰霜、毒素、藤蔓五种元素——点燃、麻痹、冻结、中毒、缠绕，怪兽身上都会看得见。<br/>
-            <b>手机：</b>左边摇杆移动，右边按钮发星星弹（按住可蓄力重炮）、闪避、大招；会自动瞄准最近的怪兽。<br/>
-            <b>电脑：</b>WASD 移动，鼠标瞄准，按住左键蓄力，空格闪避，Shift 放大招。<br/>
-            <b>小技巧：</b>连续击败不断连击，分数翻倍；闪避的瞬间无敌，别舍不得用；大招攒满了别留着过年。<br/>
-            <b>大招：</b>小泡是<b>星河落雨</b>（星星接连坠落，砸中并麻痹最近的 6 只怪兽），小圆是<b>星愿绽放</b>（击退并冻慢周围怪兽，回复 35% 体力）。<br/>
-            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v6.9</span>
+            <b>怎么玩：</b>摇杆移动 · 自动瞄准 · 按住开火（可蓄力） · 闪避无敌 · 大招清场<br/>
+            <b>升级：</b>清一波三选一；同种元素多拿会变强：毒→毒雾→毒爆，雷→电弧→过载，火→余烬→风暴，冰→冰封→碎裂，藤→紧束→绞杀<br/>
+            <b>目标：</b>每层 5 波 + 1 个 Boss，赢了进传送门去下一层新场景<br/>
+            <b>武器：</b>打败 Boss 后在传送门前换武器（共 10 把，各有打法）<br/>
+            <b>手机：</b>左摇杆移动，右按钮开火 / 闪避 / 大招<br/>
+            <b>电脑：</b>WASD 移动，鼠标瞄准，左键蓄力，空格闪避，Shift 大招<br/>
+            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显</span>
           </div>
           <div class="coop-box" id="coopBox">
             <div class="coop-grid">
@@ -820,7 +843,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         else if(w==='blaster'){ this.tone(520*v.det,0.08,'sine',0.16*v.gain,940*v.det); this.noise(0.04,0.05*v.gain,2400,1.4); }
         else if(w==='sword'){ this.noise(0.18,0.09*v.gain,2000,0.6); this.tone(420*v.det,0.14,'triangle',0.06*v.gain,180); }
         else if(w==='fan'){ [760,990,1240].forEach((f,i)=>this.tone(f*v.det,0.09,'triangle',0.1*v.gain,null,i*0.03)); this.noise(0.1,0.04*v.gain,4200,1.8); }
-        else if(w==='thunder'){ this.noise(0.12,0.10*v.gain,2400,1.2); this.tone(1200*v.det,0.09,'triangle',0.05*v.gain,700*v.det); } // v6.8: was 4200Hz noise + square 1600Hz — the harsh one
+        else if(w==='thunder'){ this.noise(0.12,0.05*v.gain,900,0.8); this.tone(620*v.det,0.09,'triangle',0.04*v.gain,420*v.det); } // v7.0: was 2400Hz noise + 1200Hz tone — softened with the zap rebuild
         else if(w==='moon'){ this.noise(0.2,0.1*v.gain,700,0.7); this.tone(340*v.det,0.16,'sine',0.1*v.gain,680*v.det); }
         else { const base=660*v.det; this.tone(base,0.14,'triangle',0.15*v.gain,base*1.7*v.det); this.noise(0.05,0.05*v.gain,2600,1.4); }
       },
@@ -874,10 +897,37 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       meteorBoom(){ const v=this.vary(); this.tone(150*v.det,0.34,'sine',0.26*v.gain,42); this.noise(0.3,0.16*v.gain,700,0.7); this.tone(880*v.det,0.16,'triangle',0.1*v.gain,220*v.det); },
       meteorCall(){ const v=this.vary(); [1046,1318,1568].forEach((f,i)=>this.tone(f*v.det,0.24,'sine',0.09*v.gain,null,i*0.06)); this.noise(0.4,0.04*v.gain,3000,1.4,0.05); },
       heal(){ const v=this.vary(); [784,988,1175,1318].forEach((f,i)=>this.tone(f*v.det,0.22,'sine',0.08*v.gain,null,i*0.06)); },
-      chain(){ const v=this.vary(); this.noise(0.12,0.08*v.gain,1800,1.0); this.tone(1400*v.det,0.1,'triangle',0.05*v.gain,900*v.det); }, // v6.8: was 3500Hz noise + square — the harsh crackle
-      zap(){ // chain-lightning crackle: Earshot zap, else the synth chain crackle
-        if(this.playBuf('zap',0.32,2400)) return; this.chain(); // v6.8: buffer 54% >4kHz — low-passed to 2.4k, vol 0.55 -> 0.32
+      // v7.0: lightning sound REBUILT — the Earshot zap sample is retired
+      // (its spectrum was >50% above 4kHz: the "computer crashing" harshness).
+      // New design: low thunder rumble (47-93Hz sines) + soft crackle
+      // (band-passed noise 520-780Hz through a 900Hz low-pass). Nothing
+      // above ~1.2kHz is generated at all, so no harshness can leak through.
+      thunderSoft(vol){
+        if(!this.ctx) return; const v=this.vary(); const t0=this.ctx.currentTime;
+        const lp=this.ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.Q.value=0.3;
+        const g=this.ctx.createGain(); g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime((vol||0.22)*v.gain,t0+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);
+        lp.connect(g); g.connect(this.sfxGain||this.master);
+        [[62,0.5,0.14],[93,0.38,0.07],[47,0.55,0.10]].forEach(([f,d,a])=>{
+          const o=this.ctx.createOscillator(), og=this.ctx.createGain();
+          o.type='sine'; o.frequency.setValueAtTime(f,t0);
+          o.frequency.exponentialRampToValueAtTime(Math.max(30,f*0.6),t0+d);
+          og.gain.setValueAtTime(a,t0); og.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+          o.connect(og); og.connect(lp); o.start(t0); o.stop(t0+d+0.05);
+        });
+        [0,0.06,0.13].forEach((dl,i)=>{
+          const len=Math.max(1,(0.09*this.ctx.sampleRate)|0);
+          const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+          const d=buf.getChannelData(0); for(let j=0;j<len;j++) d[j]=(Math.random()*2-1)*(1-j/len)*(0.5+0.5*Math.sin(Math.PI*j/len));
+          const src=this.ctx.createBufferSource(); src.buffer=buf;
+          const bp=this.ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=520+i*130; bp.Q.value=0.8;
+          const cg=this.ctx.createGain(); cg.gain.value=[0.10,0.07,0.04][i];
+          src.connect(bp); bp.connect(lp); src.start(t0+dl);
+        });
       },
+      chain(){ this.thunderSoft(0.12); }, // soft tick for chain arcs — was 1800Hz noise + 1400Hz tone
+      zap(){ this.thunderSoft(0.22); }, // v7.0: Earshot zap retired, see thunderSoft
       vine(){ // v6.8 NEW: the vine sound is finally a VINE sound, not the lightning zap.
         // soft leaf rustle (band-passed noise around 900Hz) + low woody thumps — still leafy, never a crackle
         const v=this.vary();
@@ -1906,7 +1956,7 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       };
       // v6.8: six status slots — freeze / stun / burn / poison / root / slow all
       // get their own icon (slow no longer borrows the snowflake, root finally has one)
-      const icoFreeze=mkIcon(TEX.snow,0.4,-0.6), icoStun=mkIcon(TEX.boltIcon,0.4,-0.36), icoBurn=mkIcon(TEX.flame,0.4,-0.12), icoPoison=mkIcon(TEX.poison,0.4,0.12), icoRoot=mkIcon(TEX.root,0.44,0.36), icoSlow=mkIcon(TEX.slow,0.4,0.6);
+      const icoFreeze=mkIcon(TEX.snow,0.52,-0.6), icoStun=mkIcon(TEX.boltIcon,0.52,-0.36), icoBurn=mkIcon(TEX.flame,0.52,-0.12), icoPoison=mkIcon(TEX.poison,0.52,0.12), icoRoot=mkIcon(TEX.root,0.56,0.36), icoSlow=mkIcon(TEX.slow,0.52,0.6);
       // v6.8 vine-root prop: SIX bigger green vine cones wrapping the body +
       // a root mound + a thick root ring at the feet, shown while rooted.
       // v6.5's four thin cones were too small to read — ri saw no root at all.
@@ -2503,7 +2553,7 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
 player.skillTargets=0; player.thunderEx=0; player.moonEx=0; player.bowEx=0;
       player.wandEx=0; player.hammerEx=0; player.blasterEx=0; player.swordEx=0; player.fanEx=0; player.rainEx=0; player.dashNova=0; player.bloomShield=0;
       player.thunderJudgement=0; player.vineStrangle=0; player.frostShatter=0; player.wandMeteor=0; // v6.8
-      player.poisonBloom=0; player.sparkChain=0; player.bowFrost=0; player.hammerBurn=0; // v6.9
+      player.poisonBloom=0; player.sparkChain=0; player.bowFrost=0; player.hammerBurn=0; player.venomNova=0; player.thunderOverload=0; player.inferno=0; player.deepfreeze=0; player.iceShatter=0; // v6.9 + v7.0 synergy tiers
       if(shieldMesh) shieldMesh.visible=false; if(fieldMesh) fieldMesh.visible=false;
       player.weapon=G.weapon||'wand';
       player.energy=40; player.energyGain=1; player.dashCdMax=2.1; player.upgrades={};
@@ -2840,24 +2890,29 @@ muzzleFx(w,start,angle,lvl);
  // ---- status states: frozen (speed 0) and stunned (speed 0 + shake) ----
 const boltLines=[];
 const _barQ=new THREE.Quaternion(); // temp: hp-bar billboard must cancel the monster mesh rotation
-function spawnBoltLine(a,b){
-const pts=[]; const N=6;
-for(let i=0;i<=N;i++){
-const q=i/N;
-const px=lerp(a.x,b.x,q)+(i>0&&i<N?rand(-0.35,0.35):0);
-const pz=lerp(a.z,b.z,q)+(i>0&&i<N?rand(-0.35,0.35):0);
-const py=lerp(a.y+1.1,b.y+1.1,q)+(i>0&&i<N?rand(-0.2,0.5):0);
-pts.push(new THREE.Vector3(px,py,pz));
-}
-const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
-new THREE.LineBasicMaterial({color:0xfffbe0,transparent:true,opacity:1}));
-line.frustumCulled=false; scene.add(line);
-boltLines.push({line,life:0.28,age:0});
+function spawnBoltLine(a,b){ // v7.0: 10 segments, wider zigzag, white core + yellow halo + glow sprite, lasts longer
+const mkPts=(jit)=>{ const pts=[]; const N=10;
+for(let i=0;i<=N;i++){ const q=i/N;
+pts.push(new THREE.Vector3(lerp(a.x,b.x,q)+(i>0&&i<N?rand(-jit,jit):0), lerp(a.y+1.1,b.y+1.1,q)+(i>0&&i<N?rand(-0.3,0.6):0), lerp(a.z,b.z,q)+(i>0&&i<N?rand(-jit,jit):0))); }
+return pts; };
+const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(mkPts(0.55)),
+new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1}));
+const halo=new THREE.Line(new THREE.BufferGeometry().setFromPoints(mkPts(0.7)),
+new THREE.LineBasicMaterial({color:0xffd93c,transparent:true,opacity:0.85}));
+line.frustumCulled=false; halo.frustumCulled=false; scene.add(line); scene.add(halo);
+const mid={x:(a.x+b.x)/2, y:(a.y+b.y)/2, z:(a.z+b.z)/2};
+spawnFadeSprite(mid.x, mid.y+1.1, mid.z, TEX.glowWarm, 0xfff3a0, 2.4, 0.16, 0);
+// v7.0: a bright bolt glyph at the strike point — 1px lines alone are too thin to read on a phone
+spawnFadeSprite(mid.x, mid.y+1.1, mid.z, TEX.boltIcon, 0xffd93c, 1.7, 0.28, 0);
+boltLines.push({line,halo,life:0.45,age:0});
 }
 function updateBoltLines(dt){
 for(let i=boltLines.length-1;i>=0;i--){ const b=boltLines[i]; b.age+=dt;
 b.line.material.opacity=Math.max(0,1-b.age/b.life);
-if(b.age>=b.life){ scene.remove(b.line); b.line.geometry.dispose(); b.line.material.dispose(); boltLines.splice(i,1);}}
+if(b.halo) b.halo.material.opacity=Math.max(0,0.85*(1-b.age/b.life));
+if(b.age>=b.life){ scene.remove(b.line); b.line.geometry.dispose(); b.line.material.dispose();
+if(b.halo){ scene.remove(b.halo); b.halo.geometry.dispose(); b.halo.material.dispose(); }
+boltLines.splice(i,1);}}
 }
 function applyFreeze(m,dur){ if(m.isBoss) dur*=0.5; m.frozen=Math.max(m.frozen||0,dur);}
 function applyStun(m,dur){ if(m.isBoss) dur*=0.5; m.stunT=Math.max(m.stunT||0,dur);}
@@ -2873,9 +2928,12 @@ function spawnSkyBolt(m){ // 天雷引: a jagged bolt falls out of the sky onto 
   spawnBoltLine(top, m.pos);
   spawnFadeSprite(m.pos.x, m.pos.y+1.4, m.pos.z, TEX.glowWarm, 0xfff3a0, 3.0, 0.18, 0);
   ringFx(m.pos.x, m.pos.z, 0xffd93c, 1.6);
+  // v7.0: subtle screen-edge flash so the sky bolt reads at a glance
+  const bf=document.getElementById('boltFlash'); if(bf){ bf.style.opacity='0.9'; setTimeout(()=>{ bf.style.opacity='0'; },90); }
 }
 function damageMonster(m, dmg, kx, kz, crit, hitX, hitZ, noChain){
       if(m.dead) return;
+      m.hpBarUntil=G.time+2.5; // v7.0: monster hp bar shows only briefly after being hurt
       if(player.execute>0 && m.hp<m.maxHp*0.3) dmg*=1+0.6*player.execute; // 终结之光
       if(m.frozen>0 && (player.frostShatter||0)>0) dmg*=1+0.5*player.frostShatter; // v6.8 极寒碎裂: 冻住的怪更脆
       if(crit&&hitX!=null&&hitZ!=null&&pixelParticles) pixelParticles.burst(hitX,1.2,hitZ,0xfff6c9,8,3,0.35,1.2); // pixelfx: square-pixel crit pop
@@ -2883,7 +2941,9 @@ function damageMonster(m, dmg, kx, kz, crit, hitX, hitZ, noChain){
       if(player.slowOnHit>0){ m.slowT=1.2; m.slowMul=Math.max(0.35, 1-0.25*player.slowOnHit); }
       // v6.8 紧束星弹:命中时有概率直接缠住怪兽 (applyRoot 会播绿环 + 紧束! 文字)
       if(player.rootOnHit>0 && !noChain && Math.random()<0.15+0.10*player.rootOnHit) applyRoot(m,1.5);
- if(player.burnOnHit>0){ m.burnT=3; m.burnDps=10*player.burnOnHit;}
+ if(player.burnOnHit>0){ m.burnT=3; m.burnDps=10*player.burnOnHit*(1+0.6*(player.inferno||0));}
+      // v7.0 极寒冰封: hits have a chance to freeze the monster outright
+      if((player.deepfreeze||0)>0 && !noChain && Math.random()<0.12+0.06*player.deepfreeze) applyFreeze(m,1.2);
  // 烈焰剑气 (sword exclusive): every slash leaves the monster burning
  if(player.weapon==='sword'&&(player.swordEx||0)>0){ m.burnT=Math.max(m.burnT||0,2.2); m.burnDps=Math.max(m.burnDps||0,9*player.swordEx); }
  // v6.5 剧毒星弹: hits poison the monster — green bubbles, steady toxin damage
@@ -2906,8 +2966,8 @@ if(player.weapon==='frost'){ m.slowT=Math.max(m.slowT||0,1.4); m.slowMul=Math.mi
 // chain lightning: on HIT (not only crit) — visible jagged arcs + paralysis
 if(player.chain>0 &&!noChain && Math.random()<0.45+0.15*player.chain){
 const near=monsters.filter(o=>o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<5.5)
-.sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,Math.min(1+player.chain,3));
-if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); applyStun(o,0.5); damageMonster(o, dmg*0.4, 0, 0, false, null, null, true);});}
+.sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,Math.min(1+player.chain+(player.thunderOverload||0),4));
+if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); applyStun(o,0.5+0.3*(player.thunderOverload||0)); damageMonster(o, dmg*0.4*(1+0.6*(player.thunderOverload||0)), 0, 0, false, null, null, true);});}
 }
 // thunder staff: every hit arcs to the nearest neighbours, with bolt lines + stun
 if(player.weapon==='thunder' &&!noChain){
@@ -2999,7 +3059,7 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
       }
       // v6.8 余烬飞溅: a burning monster dies in embers — neighbours catch fire
       if(player.ember>0 && (m.burnT||0)>0 && !m.isBoss){
-        [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<2.8){ o.burnT=Math.max(o.burnT||0,2.5); o.burnDps=Math.max(o.burnDps||0,8*player.ember); } });
+        [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<(2.8+0.6*(player.inferno||0))){ o.burnT=Math.max(o.burnT||0,2.5); o.burnDps=Math.max(o.burnDps||0,8*player.ember*(1+0.6*(player.inferno||0))); } });
         particles.burst(m.pos.x,1,m.pos.z,0xff8a3c,12,3.6,0.5,1.6);
         ringFx(m.pos.x,m.pos.z,0xff8a3c,2.2);
       }
@@ -3009,6 +3069,20 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
         particles.burst(m.pos.x,1,m.pos.z,0x58d68f,14,3.4,0.55,1.7);
         ringFx(m.pos.x,m.pos.z,0x58d68f,2.6);
         floatText(m.pos,'毒雾!','#58d68f',17);
+      }
+      // v7.0 毒爆新星: a poisoned death detonates — neighbours take poison damage + get poisoned (depth-guarded)
+      if((player.venomNova||0)>0 && (m.poisonT||0)>0 && !m.isBoss && (G._killFxDepth||0)<2){
+        G._killFxDepth=(G._killFxDepth||0)+1;
+        [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<3.4){ damageMonster(o, 30*player.venomNova, 0, 0, false, null, null, true); if(!o.dead) applyPoison(o, 10*player.venomNova, 3); } });
+        particles.burst(m.pos.x,1,m.pos.z,0x7ee787,16,4.2,0.6,1.9); ringFx(m.pos.x,m.pos.z,0x7ee787,2.6); floatText(m.pos,'毒爆!','#7ee787',17);
+        G._killFxDepth--;
+      }
+      // v7.0 寒冰碎裂: a frozen monster dies in ice shards — neighbours take damage + slow (depth-guarded)
+      if((player.iceShatter||0)>0 && (m.frozen||0)>0 && !m.isBoss && (G._killFxDepth||0)<2){
+        G._killFxDepth=(G._killFxDepth||0)+1;
+        [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<3.0){ damageMonster(o, 22*player.iceShatter, 0, 0, false, null, null, true); if(!o.dead){ o.slowT=Math.max(o.slowT||0,1.2); o.slowMul=Math.min(o.slowMul||1,0.6); } } });
+        particles.burst(m.pos.x,1,m.pos.z,0x9adcff,16,4,0.55,1.8); ringFx(m.pos.x,m.pos.z,0x9adcff,2.4); floatText(m.pos,'碎裂!','#9adcff',17);
+        G._killFxDepth--;
       }
       const def=MON_DEFS[m.type];
       G.combo++; G.comboTimer=player.comboTime; G.maxCombo=Math.max(G.maxCombo,G.combo);
@@ -3593,12 +3667,12 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       { id:'lifesteal', name:'星光汲取', desc:'击败怪兽回复 2 点体力', max:4, ico:'heart', apply(){ player.lifesteal+=2; } },
       { id:'shield', name:'星盾守护', desc:'每 25 秒自动抵挡一次伤害', max:3, ico:'shield', apply(){ player.shieldCdMax = player.shieldCdMax? player.shieldCdMax*0.8 : 25; } },
       { id:'revive', name:'凤凰之星', desc:'倒下时复活一次，回复一半体力', max:1, ico:'phoenix', apply(){ player.revive=true; } },
-      { id:'slow',  name:'寒冰星弹', desc:'命中让怪兽减速 25%，持续 1.2 秒', max:3, ico:'snow', apply(){ player.slowOnHit+=1; } },
- { id:'burn', name:'烈焰星弹', desc:'命中点燃怪兽，每秒 10 点烈焰伤害，持续 3 秒', max:3, ico:'flame', apply(){ player.burnOnHit+=1;}},
- { id:'chain', name:'闪电链', desc:'命中时 45% 电弧传导到附近 2 只怪，并麻痹它们', max:3, ico:'bolt', apply(){ player.chain+=1;}},
- { id:'poison', name:'剧毒星弹', desc:'命中让怪兽中毒：冒绿泡泡，每秒 7 点毒伤，持续 4 秒', max:3, ico:'poison', apply(){ player.poisonOnHit+=1;}},
- { id:'skybolt', name:'天雷引', desc:'命中时有机会引天雷劈中怪兽：额外 50% 伤害，还会麻痹它', max:3, ico:'bolt', apply(){ player.skyBolt+=1;}},
- { id:'vineroot', name:'森林藤蔓', desc:'每 6 秒藤蔓从地下钻出，缠住最近的怪兽动弹不得，还会让它中毒', max:3, ico:'vine', apply(){ player.vineLv+=1;}},
+      { id:'slow', elem:'ice', tier:1,  name:'寒冰星弹', desc:'命中让怪兽减速 25%，持续 1.2 秒', max:3, ico:'snow', apply(){ player.slowOnHit+=1; } },
+ { id:'burn', elem:'fire', tier:1, name:'烈焰星弹', desc:'命中点燃怪兽，每秒 10 点烈焰伤害，持续 3 秒', max:3, ico:'flame', apply(){ player.burnOnHit+=1;}},
+ { id:'chain', elem:'lightning', tier:1, name:'闪电链', desc:'命中时 45% 电弧传导到附近 2 只怪，并麻痹它们', max:3, ico:'bolt', apply(){ player.chain+=1;}},
+ { id:'poison', elem:'poison', tier:1, name:'剧毒星弹', desc:'命中让怪兽中毒：冒绿泡泡，每秒 7 点毒伤，持续 4 秒', max:3, ico:'poison', apply(){ player.poisonOnHit+=1;}},
+ { id:'skybolt', elem:'lightning', tier:2, req:'chain', name:'天雷引', desc:'命中时有机会引天雷劈中怪兽：额外 50% 伤害，还会麻痹它', max:3, ico:'bolt', apply(){ player.skyBolt+=1;}},
+ { id:'vineroot', elem:'vine', tier:1, name:'森林藤蔓', desc:'每 6 秒藤蔓从地下钻出，缠住最近的怪兽动弹不得，还会让它中毒', max:3, ico:'vine', apply(){ player.vineLv+=1;}},
       { id:'execute', name:'终结之光', desc:'对体力低于 30% 的怪兽，伤害 +60%', max:3, ico:'crit', apply(){ player.execute+=1; } },
       { id:'killnova', name:'星尘新星', desc:'每击败 6 只怪兽，爆开一圈星光，伤到周围的怪', max:3, ico:'ult', apply(){ player.killNova+=1; } },
       { id:'chargerate', name:'蓄力加速', desc:'蓄力速度 +25%', max:4, ico:'charge', apply(){ player.chargeRate*=1.25; } },
@@ -3630,19 +3704,27 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
 { id:'vineex', weapon:'vine', name:'藤蔓滋养', desc:'藤蔓法杖的毒伤 +60%，中毒的怪兽还会被藤蔓拖慢', max:2, ico:'vine', apply(){ player.vineEx=(player.vineEx||0)+1;}},
 { id:'frostex', weapon:'frost', name:'极寒之心', desc:'冰晶魔杖冻住怪兽的机会大幅提升，冻结也更久', max:2, ico:'snow', apply(){ player.frostEx=(player.frostEx||0)+1;}},
       // v6.8 NEW: 8 more upgrades — 60 total. Every one has a visible in-world effect.
-      { id:'rootshot', name:'紧束星弹', desc:'命中时 25% 用藤蔓缠住怪兽 1.5 秒，动弹不得（每级 +10%）', max:3, ico:'vine', apply(){ player.rootOnHit=(player.rootOnHit||0)+1;}},
+      { id:'rootshot', elem:'vine', tier:2, req:'vineroot', name:'紧束星弹', desc:'命中时 25% 用藤蔓缠住怪兽 1.5 秒，动弹不得（每级 +10%）', max:3, ico:'vine', apply(){ player.rootOnHit=(player.rootOnHit||0)+1;}},
       { id:'starfall', name:'流星召唤', desc:'每 18 秒召唤 3 颗流星，砸向随机的怪兽', max:3, ico:'ult', apply(){ player.starfall=(player.starfall||0)+1; player.starfallT=3;}},
       { id:'vitality', name:'糖果体魄', desc:'体力上限 +20，并立即回复 20 点体力', max:4, ico:'heart', apply(){ player.maxHp+=20; player.hp=Math.min(player.maxHp,player.hp+20); updateHUD();}},
-      { id:'ember', name:'余烬飞溅', desc:'点燃的怪兽死时爆出火星，烧伤旁边一圈怪', max:3, ico:'flame', apply(){ player.ember=(player.ember||0)+1;}},
+      { id:'ember', elem:'fire', tier:2, req:'burn', name:'余烬飞溅', desc:'点燃的怪兽死时爆出火星，烧伤旁边一圈怪', max:3, ico:'flame', apply(){ player.ember=(player.ember||0)+1;}},
       { id:'thunderjudge', weapon:'thunder', name:'雷霆审判', desc:'雷霆法杖的闪电链命中时，30% 再劈一道天雷', max:2, ico:'bolt', apply(){ player.thunderJudgement=(player.thunderJudgement||0)+1;}},
-      { id:'vinestrangle', weapon:'vine', name:'藤蔓绞杀', desc:'被藤蔓缠住的怪兽持续掉血，每秒 12 点', max:3, ico:'vine', apply(){ player.vineStrangle=(player.vineStrangle||0)+1;}},
+      { id:'vinestrangle', weapon:'vine', elem:'vine', tier:3, req:'rootshot', name:'藤蔓绞杀', desc:'被藤蔓缠住的怪兽持续掉血，每秒 12 点', max:3, ico:'vine', apply(){ player.vineStrangle=(player.vineStrangle||0)+1;}},
       { id:'frostshatter', weapon:'frost', name:'极寒碎裂', desc:'冻住的怪兽受到的伤害 +50%，冻结时间也更久', max:2, ico:'snow', apply(){ player.frostShatter=(player.frostShatter||0)+1;}},
       { id:'wandmeteor', weapon:'wand', name:'星陨暴击', desc:'星星法杖暴击时，掉落小星星砸向附近一只怪兽', max:2, ico:'star', apply(){ player.wandMeteor=(player.wandMeteor||0)+1;}},
       // v6.9 NEW: 4 more upgrades — 64 total, each with a visible bolt / burn / freeze / poison-cloud effect.
-      { id:'poisonbloom', name:'毒雾绽放', desc:'中毒的怪兽死时爆开一团毒雾，旁边一圈怪也中毒并被拖慢', max:3, ico:'poison', apply(){ player.poisonBloom=(player.poisonBloom||0)+1;}},
-      { id:'sparkchain', name:'星火电弧', desc:'命中时有机会弹出一道小闪电，电到最近的另一只怪兽', max:3, ico:'bolt', apply(){ player.sparkChain=(player.sparkChain||0)+1;}},
+      { id:'poisonbloom', elem:'poison', tier:2, req:'poison', name:'毒雾绽放', desc:'中毒的怪兽死时爆开一团毒雾，旁边一圈怪也中毒并被拖慢', max:3, ico:'poison', apply(){ player.poisonBloom=(player.poisonBloom||0)+1;}},
+      { id:'sparkchain', elem:'lightning', tier:2, req:'chain', name:'星火电弧', desc:'命中时有机会弹出一道小闪电，电到最近的另一只怪兽', max:3, ico:'bolt', apply(){ player.sparkChain=(player.sparkChain||0)+1;}},
       { id:'bowfrost', weapon:'bow', name:'月弓寒霜', desc:'月光长弓的箭带寒气：怪兽被拖慢，还有机会被直接冻住', max:2, ico:'snow', apply(){ player.bowFrost=(player.bowFrost||0)+1;}},
-      { id:'hammerburn', weapon:'hammer', name:'糖锤焦香', desc:'糖果重锤砸中会留下焦香火焰，怪兽持续燃烧掉血', max:2, ico:'flame', apply(){ player.hammerBurn=(player.hammerBurn||0)+1;}}
+      { id:'hammerburn', weapon:'hammer', name:'糖锤焦香', desc:'糖果重锤砸中会留下焦香火焰，怪兽持续燃烧掉血', max:2, ico:'flame', apply(){ player.hammerBurn=(player.hammerBurn||0)+1;}},
+      // v7.0 NEW: synergy tier-3 capstones + ice tier-2 — 69 total.
+      // Each element now has a 3-tier chain; picking a tier unlocks the next,
+      // and the offer screen weights same-element upgrades so the build specialises.
+      { id:'venomNova', elem:'poison', tier:3, req:'poisonbloom', name:'毒爆新星', desc:'中毒的怪死时毒爆：周围一圈怪受 30 点毒伤并中毒（协同·毒 3阶）', max:2, ico:'poison', apply(){ player.venomNova=(player.venomNova||0)+1;}},
+      { id:'thunderOverload', elem:'lightning', tier:3, req:'sparkchain', name:'雷霆过载', desc:'闪电链多电 1 只怪，伤害 +60%，麻痹更久（协同·雷 3阶）', max:2, ico:'bolt', apply(){ player.thunderOverload=(player.thunderOverload||0)+1;}},
+      { id:'inferno', elem:'fire', tier:3, req:'ember', name:'烈焰风暴', desc:'燃烧伤害 +60%，点燃的怪死时火球更大更烫（协同·火 3阶）', max:2, ico:'flame', apply(){ player.inferno=(player.inferno||0)+1;}},
+      { id:'deepfreeze', elem:'ice', tier:2, req:'slow', name:'极寒冰封', desc:'命中 18% 直接冻住怪兽 1.2 秒，全身结冰（协同·冰 2阶）', max:3, ico:'snow', apply(){ player.deepfreeze=(player.deepfreeze||0)+1;}},
+      { id:'iceShatter', elem:'ice', tier:3, req:'deepfreeze', name:'寒冰碎裂', desc:'冻住的怪死时碎成冰刺，刺伤周围一圈怪（协同·冰 3阶）', max:2, ico:'snow', apply(){ player.iceShatter=(player.iceShatter||0)+1;}}
     ];
     const UP_ICONS={
       star:'<svg viewBox="0 0 24 24" fill="#f0a91e"><path d="M12 2.5l2.6 6.2 6.7.5-5.1 4.4 1.6 6.5L12 16.6l-5.8 3.5 1.6-6.5L2.7 9.2l6.7-.5z"/></svg>',
@@ -3681,16 +3763,25 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       if(G.mode!=='playing') return;
       G.mode='upgrade';
       document.body.classList.add('portal-open');
- const avail=UPGRADES.filter(u=>(player.upgrades[u.id]||0)<u.max && (!u.hero||u.hero===player.kind) && (!u.weapon||u.weapon===player.weapon));
+ const avail=UPGRADES.filter(u=>(player.upgrades[u.id]||0)<u.max && (!u.hero||u.hero===player.kind) && (!u.weapon||u.weapon===player.weapon) && (!u.req||(player.upgrades[u.req]||0)>0));
+      // v7.0 synergy: same-element upgrades (owned element, or the next tier
+      // of a chain the player started) weigh 3x, and at least one synergy
+      // card is offered whenever one exists — the build specialises.
+      const ownedElems=new Set(); UPGRADES.forEach(u=>{ if((player.upgrades[u.id]||0)>0 && u.elem) ownedElems.add(u.elem); });
+      const isSyn=u=> (u.req && (player.upgrades[u.req]||0)>0) || (u.elem && ownedElems.has(u.elem) && !(player.upgrades[u.id]||0));
+      const wPick=(pool)=>{ let tot=0; pool.forEach(u=>{ tot+=(isSyn(u)?3:1); }); let r=Math.random()*tot;
+        for(const u of pool){ r-=(isSyn(u)?3:1); if(r<=0) return u; } return pool[pool.length-1]; };
       const picks=[];
       const copy=[...avail];
-      while(picks.length<3&&copy.length){ picks.push(copy.splice(randi(0,copy.length-1),1)[0]); }
+      const synPool=copy.filter(isSyn);
+      if(synPool.length){ const first=wPick(synPool); picks.push(first); copy.splice(copy.indexOf(first),1); }
+      while(picks.length<3&&copy.length){ const p=wPick(copy); picks.push(p); copy.splice(copy.indexOf(p),1); }
       if(!picks.length){ G.mode='playing'; startWave(G.wave+1); return; }
       $('upTitle').textContent='第 '+G.wave+' 波清空啦！';
       const box=$('upCards'); box.innerHTML='';
       picks.forEach(u=>{
         const card=document.createElement('div'); card.className='panel up-card'; card.setAttribute('role','button');
-        card.innerHTML=`<div class="up-ico">${UP_ICONS[u.ico]}</div><div class="up-name">${u.name}</div><div class="up-desc">${u.desc}</div><div class="up-lv">${(player.upgrades[u.id]||0)>0?'已强化 '+(player.upgrades[u.id])+' 次':'新强化'}</div>`;
+        card.innerHTML=`<div class="up-ico">${UP_ICONS[u.ico]}</div><div class="up-name">${u.name}</div><div class="up-desc">${u.desc}</div>${isSyn(u)?'<div class="up-syn">✦ 同元素协同推荐</div>':''}<div class="up-lv">${(player.upgrades[u.id]||0)>0?'已强化 '+(player.upgrades[u.id])+' 次':'新强化'}</div>`;
         card.addEventListener('click',()=>{
           if(G.mode!=='upgrade'||$('upgradeOverlay').classList.contains('hidden')) return;
           AudioSys.init(); AudioSys.levelup();
@@ -4204,6 +4295,7 @@ if(m.slowT<=0 && ud.icoSlow) ud.icoSlow.visible=false;
 // attached status props: ice shell / body flames / circling stun stars
 if(ud.aura) ud.aura.material.opacity=0.14+0.05*Math.sin(G.time*3+(m.phase||0)*7);
 if(ud.iceShell) ud.iceShell.visible=m.frozen>0;
+if(m.frozen>0 && Math.random()<0.3) particles.burst(m.pos.x+rand(-0.4,0.4),m.pos.y+1+rand(0,0.6),m.pos.z,0x9adcff,1,0.9,0.4,1.1); // v7.0: frozen monsters shed ice crystals
 if(ud.flames) ud.flames.forEach((f,i)=>{ f.visible=m.burnT>0; if(f.visible){ const s=0.55+Math.sin(G.time*13+i*2.1)*0.13; f.scale.set(s,s*1.3,1); } });
 if(ud.stunStars){ const on=m.stunT>0; ud.stunStars.visible=on;
   if(on){ ud.stunStars.children.forEach((st,i)=>{ const a=G.time*4.2+i*(TAU/3); st.position.set(Math.cos(a)*0.36,Math.sin(G.time*5+i*1.7)*0.05,Math.sin(a)*0.36); st.rotation.z=G.time*3+i; });
@@ -4234,7 +4326,7 @@ if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity
       const el=m.hpBarEl&&m.hpBarEl.isConnected?m.hpBarEl:(create?hpBarEl(m):null);
       if(!el) return;
       const pos=m.pos||(m.mesh&&m.mesh.position);
-      if(m.dead||m.isBoss||!pos||m.hp>=m.maxHp||(G.mode!=='playing'&&G.mode!=='guestplay')){ el.style.display='none'; return; }
+      if(m.dead||m.isBoss||!pos||m.hp>=m.maxHp||G.time>(m.hpBarUntil||0)||(G.mode!=='playing'&&G.mode!=='guestplay')){ el.style.display='none'; return; }
       const wrap=$('scene'); if(!wrap||!renderer){ el.style.display='none'; return; }
       const w=wrap.clientWidth||window.innerWidth, h=wrap.clientHeight||window.innerHeight;
       _hpV.set(pos.x, ((m.r||0.5)*2.55)+0.15, pos.z).project(camera);
@@ -4298,9 +4390,9 @@ m.orbitCd=Math.max(0,(m.orbitCd||0)-dt);
 if(m.burnT>0){
 m.burnT-=dt; const bdps=m.burnDps||0; m.hp-=bdps*dt; m.burnAcc=(m.burnAcc||0)+bdps*dt;
 m.burnFxT=(m.burnFxT||0)-dt;
-if(m.burnFxT<=0){ m.burnFxT=0.13;
-spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.9+rand(0,0.5),m.pos.z,TEX.flame,0xff8a3c,0.55,0.5,1.9);
-particles.burst(m.pos.x,m.pos.y+1,m.pos.z,0xff8a3c,2,1.6,0.3,1);}
+if(m.burnFxT<=0){ m.burnFxT=0.10;
+spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.9+rand(0,0.5),m.pos.z,TEX.flame,0xff8a3c,0.8,0.6,1.9);
+particles.burst(m.pos.x,m.pos.y+1,m.pos.z,0xff8a3c,3,1.8,0.35,1);}
 m.burnNumT=(m.burnNumT||0)-dt;
 if(m.burnNumT<=0 && m.burnAcc>=1){ m.burnNumT=0.5; floatText(m.pos,'-'+Math.round(m.burnAcc),'#ff8a3c',14); m.burnAcc=0;}
 if(m.hp<=0){ burnDead.push(m); continue;}
@@ -4309,9 +4401,9 @@ if(m.hp<=0){ burnDead.push(m); continue;}
 if(m.poisonT>0){
 const pdps=m.poisonDps||0; m.hp-=pdps*dt; m.poisonAcc=(m.poisonAcc||0)+pdps*dt;
 m.poisonFxT=(m.poisonFxT||0)-dt;
-if(m.poisonFxT<=0){ m.poisonFxT=0.16;
-spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.7+rand(0,0.6),m.pos.z,TEX.poison,0x58d68f,0.42,0.45,1.4);
-particles.burst(m.pos.x,m.pos.y+0.8,m.pos.z,0x58d68f,1,0.9,0.35,1.2);}
+if(m.poisonFxT<=0){ m.poisonFxT=0.12;
+spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.7+rand(0,0.6),m.pos.z,TEX.poison,0x58d68f,0.62,0.55,1.4);
+particles.burst(m.pos.x,m.pos.y+0.8,m.pos.z,0x58d68f,2,1.1,0.4,1.2);}
 m.poisonNumT=(m.poisonNumT||0)-dt;
 if(m.poisonNumT<=0 && m.poisonAcc>=1){ m.poisonNumT=0.5; floatText(m.pos,'-'+Math.round(m.poisonAcc),'#58d68f',13); m.poisonAcc=0;}
 if(m.hp<=0){ burnDead.push(m); continue;}
@@ -5411,7 +5503,7 @@ podiumVis(){ const p=decorGroup.getObjectByName('podium'), r=decorGroup.getObjec
         return { display:el.style.display, w:el.offsetWidth, h:el.offsetHeight,
           narrow:layer?layer.classList.contains('narrow'):null,
           bars:document.querySelectorAll('#hpBars .hpbar').length }; },
-version:'6.9'
+version:'7.0'
     };
     // auto-pick upgrade / enter portal while bot is on (checked via interval)
     setInterval(()=>{ if(G.bot&&G.mode==='upgrade') window.__SG.pickUpgrade(); if(G.bot&&G.mode==='portal') window.__SG.enterPortal(); },600);
