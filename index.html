@@ -405,7 +405,8 @@
         #bossBar{ top:0; bottom:auto; left:0; right:0; transform:none; width:auto; padding:2px 10px 3px; border-radius:0; border-left:none; border-right:none; border-top:none; }
         #hud:has(#bossBar.on) .hud-top{ top:calc(24px + env(safe-area-inset-top)); }
         #hud:has(#bossBar.on) ~ #sysBtns{ top:calc(24px + env(safe-area-inset-top)); }
-        #rotateHint{ top:auto; bottom:calc(230px + env(safe-area-inset-bottom)); }
+        /* v7.3: rotateHint position is owned by the v7.3 rule below (small centred pill);
+           the old bottom anchor here + v7.2's top:58px stretched the pill fullscreen. */
       }
       /* narrow landscape (e.g. 667px wide): shrink the top HUD so the wave
          pill never runs under the system buttons (was overlapping ~35px).
@@ -548,6 +549,16 @@
         body.is-touch .hud-bl .bar-row .bar-label{ font-size:9px; width:20px; }
         body.is-touch .hud-bl .bar-track.sm{ height:6px; }
       }
+      /* ---------- v7.3 FIX 1: landscape prompt is a small centred pill again ---------- */
+      /* ROOT CAUSE (from the v7.2 portrait screenshot): v7.2 added
+         `#rotateHint{ top:58px !important; }` while the old portrait rule still said
+         `#rotateHint{ top:auto; bottom:calc(230px + env(safe-area-inset-bottom)) }`.
+         An absolutely-positioned button with BOTH top and bottom set stretches to
+         fill the space between them — so the pill became a fullscreen button.
+         Fix: one small centred pill (top:50% + translate, no bottom anchor).
+         The HUD top:0 fix is NOT touched — this rule only governs the prompt. */
+      #rotateHint{ top:50% !important; bottom:auto !important; left:50% !important; transform:translate(-50%,-50%) !important; width:auto !important; max-width:88vw; white-space:nowrap; animation:hintPulse 1.6s ease-in-out infinite; }
+      @keyframes hintPulse{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.12); } }
     </style>
   </head>
   <body>
@@ -633,7 +644,7 @@
 
       <!-- CAMP / MENU -->
       <div class="overlay" id="campOverlay">
-        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.2"><span class="vb-label">版本</span><span>v7.2</span></div>
+        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.3"><span class="vb-label">版本</span><span>v7.3</span></div>
         <div class="panel sheet">
           <h1>星光小队<span class="t-star">出击</span></h1>
           <p class="tagline">星星徽记的小队，亮晶晶的星星弹——打跑夜里的捣蛋怪！</p>
@@ -663,7 +674,7 @@
             <b>武器：</b>打败 Boss 后在传送门前换武器（共 10 把，各有打法）<br/>
             <b>手机：</b>左摇杆移动，右按钮开火 / 闪避 / 大招<br/>
             <b>电脑：</b>WASD 移动，鼠标瞄准，左键蓄力，空格闪避，Shift 大招<br/>
-            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显 · v7.1 续：顶部单行并排不遮视野、波次横幅取消、传送门可“不换武器”、武器专属词条换武器也继承、打击音更响亮 · v7.2 续：顶部贴紧屏幕最上方零间隙、角色加靴子与裙摆、每把武器握持姿势各不相同、新增引力/震荡/风三条元素链（共 76 个）</span>
+            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显 · v7.1 续：顶部单行并排不遮视野、波次横幅取消、传送门可“不换武器”、武器专属词条换武器也继承、打击音更响亮 · v7.2 续：顶部贴紧屏幕最上方零间隙、角色加靴子与裙摆、每把武器握持姿势各不相同、新增引力/震荡/风三条元素链（共 76 个） · v7.3 续：横屏提示改回中间小卡片、黑洞重做、武器更精致、冲击波/石刺/风刃/龙卷风打磨</span>
           </div>
           <div class="coop-box" id="coopBox">
             <div class="coop-grid">
@@ -1120,6 +1131,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       TEX.glowWarm = glowTexture('rgba(255,230,160,1)','rgba(255,170,60,0.35)');
       TEX.pixelSq = makeCanvas(16,16,(g)=>{ g.fillStyle='#ffffff'; g.fillRect(0,0,16,16); }); // pixelfx: hard square pixels, code-drawn
       TEX.glowCool = glowTexture('rgba(190,230,255,1)','rgba(90,160,255,0.32)');
+      TEX.disc = makeCanvas(256,256,(g)=>{ // v7.3: accretion disc — violet spiral streaks on a radial fade
+        g.clearRect(0,0,256,256);
+        const cx=128, cy=128;
+        for(let i=0;i<130;i++){ // spiral streak arcs — deep violet, high alpha so the disc reads purple not grey
+          const a0=Math.random()*Math.PI*2, span=0.5+Math.random()*1.2, r0=50+Math.random()*60;
+          g.strokeStyle=`rgba(${140+Math.floor(Math.random()*80)},${70+Math.floor(Math.random()*90)},255,${0.45+Math.random()*0.5})`;
+          g.lineWidth=2+Math.random()*8; g.lineCap='round';
+          g.beginPath(); g.arc(cx,cy,r0,a0,a0+span); g.stroke();
+        }
+        // radial mask: keep only the ring band, fade the outer edge out
+        const gr=g.createRadialGradient(cx,cy,40,cx,cy,128);
+        gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(0.42,'rgba(190,140,255,1)');
+        gr.addColorStop(0.62,'rgba(140,80,255,0.75)'); gr.addColorStop(0.85,'rgba(90,40,180,0.25)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+        g.globalCompositeOperation='destination-in'; g.fillStyle=gr; g.fillRect(0,0,256,256);
+        g.globalCompositeOperation='source-over';
+      });
       TEX.glowPink = glowTexture('rgba(255,205,235,1)','rgba(255,110,180,0.32)');
       // status icons: drawn shapes (no emoji font dependency)
       TEX.snow = makeCanvas(128,128,(g)=>{ g.strokeStyle='#dff4ff'; g.lineWidth=9; g.lineCap='round';
@@ -1361,8 +1388,8 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       const woodMat=toonW(0xa9743f,{roughness:0.7});
       let core=null, glow=null;
       const addGlow=(x,y,z,sc,col)=>{
-        glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending,color:col||0xffffff}));
-        glow.scale.set(sc,sc,1); glow.position.set(x,y,z); group.add(glow);
+        glow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.62,depthWrite:false,blending:THREE.AdditiveBlending,color:col||0xffffff}));
+        glow.scale.set(sc*0.8,sc*0.8,1); glow.position.set(x,y,z); group.add(glow); // v7.3: glow was washing the weapon out — smaller, dimmer
       };
       const cap=(r,len,mat)=>new THREE.Mesh(new THREE.CapsuleGeometry(r,len,6,12),mat);
       const ball=(r,mat)=>new THREE.Mesh(new THREE.SphereGeometry(r,14,12),mat);
@@ -1374,6 +1401,10 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         core.position.set(0,0.42,0.02); core.name='wandStar'; group.add(core);
         const rg=ring(0.075,0.02,goldMat); rg.position.y=0.28; rg.rotation.x=Math.PI/2; group.add(rg);
         addGlow(0,0.42,0,1.2);
+        // v7.3: richer wand — second gold ring, wrap band, star finial at the base
+        const rg2=ring(0.06,0.018,goldMat); rg2.position.y=0.16; rg2.rotation.x=Math.PI/2; group.add(rg2);
+        const wrap=ring(0.045,0.014,goldMat); wrap.position.y=0.02; wrap.rotation.x=Math.PI/2; group.add(wrap);
+        const tipStar=new THREE.Mesh(starGeometry(0.07,0.035,0.03),goldMat); tipStar.position.set(0,-0.16,0); group.add(tipStar);
       } else if(id==='hammer'){
         const handle=cap(0.04,0.4,woodMat); handle.position.y=0.02; group.add(handle);
         const head=ball(0.23,coreMat); head.scale.set(1.45,0.9,0.9); head.position.y=0.38; head.castShadow=true; group.add(head);
@@ -1381,6 +1412,11 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         core=new THREE.Mesh(starGeometry(0.11,0.055,0.04),goldMat);
         core.position.set(0,0.38,0.19); group.add(core);
         addGlow(0,0.38,0.1,0.7,0xff9ecb);
+        // v7.3: richer hammer — candy stripes around the head, gold stud, grip wrap
+        const stripe1=ring(0.27,0.028,new THREE.MeshToonMaterial({color:0xffffff,gradientMap:TOON_GRAD,roughness:0.4})); stripe1.position.y=0.5; stripe1.rotation.x=Math.PI/2; group.add(stripe1);
+        const stripe2=ring(0.27,0.028,new THREE.MeshToonMaterial({color:0xff5d8f,gradientMap:TOON_GRAD,roughness:0.4})); stripe2.position.y=0.26; stripe2.rotation.x=Math.PI/2; group.add(stripe2);
+        const stud=ball(0.06,goldMat); stud.position.set(0,0.58,0); group.add(stud);
+        const wrap2=ring(0.05,0.014,goldMat); wrap2.position.y=-0.1; wrap2.rotation.x=Math.PI/2; group.add(wrap2);
       } else if(id==='bow'){
         const arc=new THREE.Mesh(new THREE.TorusGeometry(0.34,0.035,8,24,Math.PI*1.2),woodMat);
         arc.position.y=0.12; arc.rotation.z=Math.PI*0.9; group.add(arc);
@@ -1390,6 +1426,12 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         core=ball(0.08,coreMat); core.position.set(0,0.12,0.05); group.add(core);
         const rg=ring(0.12,0.02,goldMat); rg.position.set(0,0.12,0.05); group.add(rg);
         addGlow(0,0.12,0.05,1.0,0x9adcff);
+        // v7.3: richer bow — nocked glowing arrow + gold limb tips
+        const arrow=cap(0.012,0.5,new THREE.MeshToonMaterial({color:0xdff4ff,gradientMap:TOON_GRAD,roughness:0.2,emissive:0x7cc6ff,emissiveIntensity:0.5}));
+        arrow.rotation.x=Math.PI/2; arrow.position.set(0,0.12,0.18); group.add(arrow);
+        const aTip=ball(0.03,goldMat); aTip.position.set(0,0.12,0.44); group.add(aTip);
+        const tip1=ball(0.035,goldMat); tip1.position.set(-0.32,0.23,0); group.add(tip1);
+        const tip2=ball(0.035,goldMat); tip2.position.set(0.32,0.23,0); group.add(tip2);
       } else if(id==='blaster'){
         const body=cap(0.11,0.3,coreMat); body.rotation.x=Math.PI/2; body.position.y=0.08; group.add(body);
         const nozzle=ball(0.09,goldMat); nozzle.position.set(0,0.08,0.3); group.add(nozzle);
@@ -1400,6 +1442,10 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         const grip=cap(0.035,0.12,woodMat); grip.position.set(0,-0.14,0); group.add(grip);
         core=ball(0.085,coreMat); core.position.set(0,0.08,0.32); group.add(core);
         addGlow(0,0.08,0.34,1.0,0x9adcff);
+        // v7.3: richer blaster — gold barrel ring, sight, pink side button
+        const barrelRing=ring(0.115,0.02,goldMat); barrelRing.position.set(0,0.08,0.2); group.add(barrelRing);
+        const sight=ball(0.04,goldMat); sight.position.set(0,0.21,0.05); group.add(sight);
+        const sideBtn=ball(0.045,new THREE.MeshToonMaterial({color:0xff5d8f,gradientMap:TOON_GRAD,emissive:0xd81b60,emissiveIntensity:0.4})); sideBtn.position.set(0.12,0.08,-0.05); group.add(sideBtn);
       } else if(id==='sword'){
         const blade=cap(0.055,0.55,metalMat); blade.scale.z=0.4; blade.position.y=0.42; blade.castShadow=true; group.add(blade);
         const edge=cap(0.02,0.5,coreMat); edge.scale.z=0.4; edge.position.set(0.045,0.42,0); group.add(edge);
@@ -1407,6 +1453,10 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         const grip=cap(0.035,0.12,woodMat); grip.position.y=-0.04; group.add(grip);
         core=ball(0.09,coreMat); core.position.set(0,0.78,0); group.add(core);
         addGlow(0,0.78,0,1.2,0xffc36b);
+        // v7.3: richer sword — ruby guard gem, gold pommel, second blade edge
+        const gem=ball(0.05,new THREE.MeshToonMaterial({color:0xff2d55,gradientMap:TOON_GRAD,emissive:0xd81b60,emissiveIntensity:0.8})); gem.position.set(0,0.08,0.06); group.add(gem);
+        const pommel=ball(0.05,goldMat); pommel.position.set(0,-0.12,0); group.add(pommel);
+        const edge2=cap(0.02,0.5,coreMat); edge2.scale.z=0.4; edge2.position.set(-0.045,0.42,0); group.add(edge2);
       } else if(id==='fan'){
         const pivot=ball(0.07,goldMat); pivot.position.y=-0.05; group.add(pivot);
         const fanMat=toonW(0xc9a7ff,{side:THREE.DoubleSide,emissive:0x8a5f9e,emissiveIntensity:0.2});
@@ -1421,6 +1471,12 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         }
         core=ball(0.09,coreMat); core.position.set(0,0.14,0.05); group.add(core);
         addGlow(0,0.14,0.05,1.1,0xd9c4ff);
+        // v7.3: richer fan — extra back blades for depth, gold beads hanging below the pivot
+        for(let i=0;i<3;i++){ const a=(i-1)*0.5;
+          const back=ball(0.09,fanMat); back.scale.set(1,1.7,0.25);
+          back.position.set(Math.sin(a)*0.18,0.14+Math.cos(a)*0.13,-0.07); back.rotation.z=-a; group.add(back); }
+        const bead1=ball(0.03,goldMat); bead1.position.set(0,-0.14,0); group.add(bead1);
+        const bead2=ball(0.022,goldMat); bead2.position.set(0,-0.2,0); group.add(bead2);
       } else if(id==='thunder'){
         const stick=cap(0.034,0.5,woodMat); stick.position.y=0.02; group.add(stick);
         const rg=ring(0.13,0.028,goldMat); rg.position.y=0.38; group.add(rg);
@@ -1430,6 +1486,11 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         });
         core=ball(0.085,coreMat); core.position.set(0.01,0.5,0.05); group.add(core);
         addGlow(0,0.5,0,1.15,0xffe97a);
+        // v7.3: richer thunder staff — second gold ring, gold star finial, 4 orbiting bolt orbs
+        const rg2=ring(0.1,0.022,goldMat); rg2.position.y=0.24; rg2.rotation.x=Math.PI/2; group.add(rg2);
+        const tipStar=new THREE.Mesh(starGeometry(0.08,0.04,0.03),goldMat); tipStar.position.set(0,0.74,0); group.add(tipStar);
+        for(let i=0;i<4;i++){ const a=i*Math.PI/2+0.4;
+          const orb=ball(0.032,boltMat); orb.position.set(Math.cos(a)*0.16,0.5+Math.sin(a)*0.06,Math.sin(a)*0.16); group.add(orb); }
       } else if(id==='moon'){
         const cres=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.07,10,26,Math.PI*1.4),metalMat);
         cres.position.y=0.3; cres.rotation.z=Math.PI*0.8; group.add(cres);
@@ -1438,6 +1499,11 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         core=new THREE.Mesh(starGeometry(0.1,0.05,0.04),goldMat);
         core.position.set(0,0.3,0.05); group.add(core);
         addGlow(0,0.3,0,1.15,0xa8e6ff);
+        // v7.3: richer moon blade — second smaller crescent behind, gold stars at the crescent tips
+        const cres2=new THREE.Mesh(new THREE.TorusGeometry(0.2,0.045,8,20,Math.PI*1.4),coreMat);
+        cres2.position.set(0,0.3,-0.09); cres2.rotation.z=Math.PI*0.8+0.5; group.add(cres2);
+        const tipA=new THREE.Mesh(starGeometry(0.06,0.03,0.025),goldMat); tipA.position.set(0.23,0.47,0.05); group.add(tipA);
+        const tipB=new THREE.Mesh(starGeometry(0.06,0.03,0.025),goldMat); tipB.position.set(-0.23,0.47,0.05); group.add(tipB);
       } else if(id==='vine'){
         const shaft=cap(0.035,0.42,woodMat); shaft.position.y=0.06; group.add(shaft);
         const wrap=ring(0.07,0.02,coreMat); wrap.position.y=0.2; wrap.rotation.x=Math.PI/2; group.add(wrap);
@@ -1448,6 +1514,13 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         });
         const bud=ball(0.045,goldMat); bud.position.set(0,0.55,0); group.add(bud);
         addGlow(0,0.42,0,1.15,0x9fe8b0);
+        // v7.3: richer vine staff — extra lower leaves, wrap ring, pink flower petals around the bud
+        [-1,1].forEach(s2=>{ const leaf2=ball(0.06,coreMat); leaf2.scale.set(1.3,0.45,0.6);
+          leaf2.position.set(s2*0.09,0.24,0); leaf2.rotation.z=s2*0.9; group.add(leaf2); });
+        const wrap2=ring(0.07,0.018,coreMat); wrap2.position.y=0.08; wrap2.rotation.x=Math.PI/2; group.add(wrap2);
+        for(let i=0;i<5;i++){ const a=i/5*TAU;
+          const petal=ball(0.035,new THREE.MeshToonMaterial({color:0xff9ecb,gradientMap:TOON_GRAD,emissive:0xef6fab,emissiveIntensity:0.4}));
+          petal.position.set(Math.cos(a)*0.07,0.55+Math.sin(a)*0.02,Math.sin(a)*0.07); group.add(petal); }
       } else if(id==='frost'){
         const shaft=cap(0.033,0.44,metalMat); shaft.position.y=0.05; group.add(shaft);
         const rg=ring(0.075,0.02,goldMat); rg.position.y=0.26; rg.rotation.x=Math.PI/2; group.add(rg);
@@ -1458,6 +1531,12 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
           sh.scale.set(0.7,1.4,0.7); sh.position.set(x,0.33,0); group.add(sh);
         });
         addGlow(0,0.46,0,1.15,0xbfe9ff);
+        // v7.3: richer frost staff — extra side crystals, gold base band, snow star above the core
+        [-0.16,0.16].forEach(x=>{ const sh=new THREE.Mesh(new THREE.OctahedronGeometry(0.04),coreMat);
+          sh.scale.set(0.7,1.4,0.7); sh.position.set(x,0.28,0); group.add(sh); });
+        const band=ring(0.055,0.016,goldMat); band.position.y=-0.12; band.rotation.x=Math.PI/2; group.add(band);
+        const snowStar=new THREE.Mesh(starGeometry(0.07,0.035,0.025),new THREE.MeshToonMaterial({color:0xffffff,gradientMap:TOON_GRAD,emissive:0x9adcff,emissiveIntensity:0.6}));
+        snowStar.position.set(0,0.66,0); group.add(snowStar);
       }
       group.traverse(o=>{ o.raycast=()=>{}; });
       return { group, core, glow };
@@ -1465,17 +1544,17 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
     // v7.2: ONE shared hold-pose table — every weapon sits differently in the
     // hand, so the held weapon visibly changes shape on a switch, in game
     // (equipWeapon) AND on the camp hero (buildHeroMesh uses the same helper)
-    const WEAPON_HOLD={
-      wand:{p:[0.05,-0.36,0.06],r:[0,0,-0.25],s:1.15},
-      hammer:{p:[0.08,-0.42,0.10],r:[0,0,-0.55],s:1.15},
-      bow:{p:[0.05,-0.30,0.06],r:[0,0,0.15],s:1.1},
-      blaster:{p:[0.08,-0.32,0.12],r:[0,0,-0.9],s:1.15},
-      sword:{p:[0.05,-0.34,0.08],r:[0,0,-0.7],s:1.15},
-      fan:{p:[0.05,-0.32,0.06],r:[0,0,-0.2],s:1.2},
-      thunder:{p:[0.05,-0.36,0.06],r:[0,0,-0.3],s:1.15},
-      moon:{p:[0.05,-0.34,0.06],r:[0,0,-0.35],s:1.15},
-      vine:{p:[0.05,-0.36,0.06],r:[0,0,-0.25],s:1.15},
-      frost:{p:[0.05,-0.36,0.06],r:[0,0,-0.3],s:1.15}
+    const WEAPON_HOLD={ // v7.3: held weapons read bigger (were too small in hand)
+      wand:{p:[0.05,-0.36,0.06],r:[0,0,-0.25],s:1.3},
+      hammer:{p:[0.08,-0.42,0.10],r:[0,0,-0.55],s:1.3},
+      bow:{p:[0.05,-0.30,0.06],r:[0,0,0.15],s:1.28},
+      blaster:{p:[0.08,-0.32,0.12],r:[0,0,-0.9],s:1.3},
+      sword:{p:[0.05,-0.34,0.08],r:[0,0,-0.7],s:1.3},
+      fan:{p:[0.05,-0.32,0.06],r:[0,0,-0.2],s:1.32},
+      thunder:{p:[0.05,-0.36,0.06],r:[0,0,-0.3],s:1.3},
+      moon:{p:[0.05,-0.34,0.06],r:[0,0,-0.35],s:1.3},
+      vine:{p:[0.05,-0.36,0.06],r:[0,0,-0.25],s:1.3},
+      frost:{p:[0.05,-0.36,0.06],r:[0,0,-0.3],s:1.3}
     };
     function poseWeapon(group,id){
       const h=WEAPON_HOLD[id]||WEAPON_HOLD.wand;
@@ -4461,25 +4540,108 @@ if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity
       m.hpBarGhost.style.width=(g*100).toFixed(1)+'%';
     }
     function removeHpBar(m){ if(m.hpBarEl){ m.hpBarEl.remove(); m.hpBarEl=null; m.hpBarFill=null; m.hpBarGhost=null; } }
-    // v7.2 black holes: a dark sphere + spinning purple ring that drags
-    // monsters toward its centre and crushes them; tier 3 collapses in a blast
+    // v7.3 shockwave REDO — the old one was two faint flat ground rings that
+    // barely read. A real shockwave: a thick bright expanding ring + a soft outer
+    // glow ring + a fading flash disc + ground dust kicked up at the centre.
+    const shockwaves=[];
+    function spawnShockwave(x,z,R){
+      const grp=new THREE.Group();
+      const flash=new THREE.Mesh(new THREE.CircleGeometry(R*0.8,40), new THREE.MeshBasicMaterial({color:0xffe9a8,transparent:true,opacity:0.14,depthWrite:false,blending:THREE.AdditiveBlending}));
+      flash.rotation.x=-Math.PI/2; flash.position.y=0.07; grp.add(flash);
+      const mkRing=(col,op)=>{ const m=new THREE.Mesh(new THREE.RingGeometry(0.76,1,48), new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; m.position.y=0.1; grp.add(m); return m; };
+      const core=mkRing(0xffffff,1), mid=mkRing(0xffd968,0.9), outer=mkRing(0xffb84d,0.6);
+      grp.position.set(x,0,z); scene.add(grp);
+      shockwaves.push({grp,flash,core,mid,outer,R,t:0,dur:0.55});
+      particles.burst(x,0.3,z,0xd9c9a8,14,5,0.5,2.2); // ground dust kicked up
+      particles.burst(x,0.5,z,0xffe9a8,10,4,0.4,1.8);
+    }
+    function updateShockwaves(dt){
+      for(let i=shockwaves.length-1;i>=0;i--){ const s=shockwaves[i]; s.t+=dt;
+        const p=Math.min(1,s.t/s.dur), e=1-Math.pow(1-p,2.2); // fast start, soft landing
+        const sc=Math.max(0.05,s.R*e);
+        s.core.scale.setScalar(sc); s.mid.scale.setScalar(sc*0.92); s.outer.scale.setScalar(sc*0.8);
+        s.core.material.opacity=1*(1-p); s.mid.material.opacity=0.9*(1-p); s.outer.material.opacity=0.6*(1-p);
+        s.flash.material.opacity=0.14*(1-p);
+        if(p>=1){ scene.remove(s.grp); s.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); shockwaves.splice(i,1); }
+      }
+    }
+    // v7.3 wind blades: real visible curved blades that fly from the hero to the
+    // monster — the old version was just a glow sprite + burst at the target.
+    const windBlades=[];
+    function spawnWindBlade(from,to){
+      const g=new THREE.Group();
+      const blade=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,8), new THREE.MeshBasicMaterial({color:0x9fe8ff,transparent:true,opacity:0.95,depthWrite:false,blending:THREE.AdditiveBlending}));
+      blade.scale.set(2.3,0.32,0.42); g.add(blade);
+      const edge=new THREE.Mesh(new THREE.SphereGeometry(0.5,12,8), new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending}));
+      edge.scale.set(2.4,0.16,0.2); g.add(edge);
+      const bglow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending,color:0x9fe8ff}));
+      bglow.scale.set(1.8,1.8,1); g.add(bglow);
+      g.position.set(from.x,1.1,from.z);
+      g.rotation.y=-Math.atan2(to.z-from.z,to.x-from.x);
+      scene.add(g);
+      windBlades.push({g,from:{x:from.x,z:from.z},to:{x:to.x,z:to.z},t:0,dur:0.32});
+    }
+    function updateWindBlades(dt){
+      for(let i=windBlades.length-1;i>=0;i--){ const b=windBlades[i]; b.t+=dt;
+        const p=Math.min(1,b.t/b.dur);
+        b.g.position.set(b.from.x+(b.to.x-b.from.x)*p, 1.1+Math.sin(p*Math.PI)*0.5, b.from.z+(b.to.z-b.from.z)*p);
+        b.g.rotation.x+=dt*14; // spin like a thrown blade
+        if(p>=1){ scene.remove(b.g); b.g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); windBlades.splice(i,1); }
+      }
+    }
+    // v7.3 black hole REDO — the v7.2 one was a flat black blob with one purple
+    // ring and ri called it ugly. Good black holes (Interstellar-style) read as:
+    // a deep dark core + a bright photon rim + a tilted glowing accretion disc
+    // of spiral streaks + in-falling particles spiralling into the core.
     const blackHoles=[];
     function spawnBlackHole(x,z,r,dur){
       const grp=new THREE.Group();
-      const core=new THREE.Mesh(new THREE.SphereGeometry(0.55,18,14), new THREE.MeshBasicMaterial({color:0x0a0618}));
+      // ground shadow grounds the hole so it doesn't float
+      const shadow=new THREE.Mesh(new THREE.CircleGeometry(1.6,28), new THREE.MeshBasicMaterial({color:0x12081f,transparent:true,opacity:0.22,depthWrite:false}));
+      shadow.rotation.x=-Math.PI/2; shadow.position.y=0.04; grp.add(shadow);
+      // deep dark core
+      const core=new THREE.Mesh(new THREE.SphereGeometry(0.5,20,16), new THREE.MeshBasicMaterial({color:0x05030f}));
       core.position.y=0.7; grp.add(core);
-      const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending,color:0xb388ff}));
-      halo.scale.set(3.2,3.2,1); halo.position.y=0.7; grp.add(halo);
-      const ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.09,10,32), new THREE.MeshBasicMaterial({color:0x9d6bff}));
-      ring.rotation.x=Math.PI/2; ring.position.y=0.7; grp.add(ring);
-      grp.position.set(x,0,z); grp.scale.setScalar(r/2.6);
+      // photon rim: soft violet halo hugging the core (sprite always faces camera)
+      const rim=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.8,depthWrite:false,blending:THREE.AdditiveBlending,color:0xd8b4fe}));
+      rim.scale.set(1.7,1.7,1); rim.position.y=0.7; grp.add(rim);
+      // bright tilted rim ring — the "photon sphere" seen edge-on, precesses slowly
+      const rimRing=new THREE.Mesh(new THREE.TorusGeometry(0.58,0.045,10,40), new THREE.MeshBasicMaterial({color:0xf3e8ff}));
+      rimRing.rotation.x=Math.PI/2-0.5; rimRing.position.y=0.7; grp.add(rimRing);
+      // accretion disc: spiral-streak texture, flat on the ground, spins fast
+      const discSpin=new THREE.Group(); discSpin.position.y=0.62; grp.add(discSpin);
+      const disc=new THREE.Mesh(new THREE.RingGeometry(0.55,1.2,48), new THREE.MeshBasicMaterial({map:TEX.disc,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+      disc.rotation.x=-Math.PI/2; discSpin.add(disc);
+      const discSpin2=new THREE.Group(); discSpin2.position.y=0.56; grp.add(discSpin2);
+      const disc2=new THREE.Mesh(new THREE.RingGeometry(1.15,1.75,48), new THREE.MeshBasicMaterial({map:TEX.disc,transparent:true,opacity:0.22,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+      disc2.rotation.x=-Math.PI/2; discSpin2.add(disc2);
+      // in-falling spiral particles: orbit in, shrink, fade into the core
+      const parts=[];
+      for(let i=0;i<14;i++){
+        const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending,color:0xc4b5fd}));
+        const sc=0.14+Math.random()*0.16; sp.scale.set(sc,sc,1); grp.add(sp);
+        parts.push({s:sp,a:Math.random()*TAU,r:0.9+Math.random()*0.9,spd:2.2+Math.random()*1.6,sc});
+      }
+      grp.position.set(x,0,z); grp.scale.setScalar(0.01);
       scene.add(grp);
-      blackHoles.push({grp,ring,x,z,r,t:0,dur,crush:18*(1+0.5*((player.gravCore||1)-1))*(1+0.6*(player.gravTide||0))});
+      blackHoles.push({grp,rim,rimRing,discSpin,discSpin2,parts,core,x,z,r,t:0,dur,crush:18*(1+0.5*((player.gravCore||1)-1))*(1+0.6*(player.gravTide||0))});
       ringFx(x,z,0xb388ff,r);
     }
     function updateBlackHoles(dt){
       for(let i=blackHoles.length-1;i>=0;i--){ const h=blackHoles[i]; h.t+=dt;
-        h.ring.rotation.z+=dt*3; h.grp.rotation.y+=dt*1.2;
+        // grow in fast, then a slow breathing pulse
+        const gs=Math.min(1,h.t/0.35), target=h.r/2.6;
+        h.grp.scale.setScalar(Math.max(0.01,target*(0.6+0.4*gs)*(1+0.03*Math.sin(h.t*6))));
+        h.discSpin.rotation.y+=dt*2.4; h.discSpin2.rotation.y-=dt*0.9;
+        h.rimRing.rotation.y+=dt*0.7; // tilted ring precesses
+        h.rim.material.opacity=0.65+0.2*Math.sin(h.t*5);
+        for(const p of h.parts){
+          p.a+=dt*p.spd*(0.6+1.6*(1-p.r/1.8));
+          p.r-=dt*0.85; if(p.r<0.55){ p.r=1.7+Math.random()*0.2; p.a=Math.random()*TAU; }
+          const rr=p.r, y=0.7+(rr-0.55)*0.16;
+          p.s.position.set(Math.cos(p.a)*rr,y,Math.sin(p.a)*rr);
+          const f=Math.max(0,(rr-0.5)/1.2); p.s.material.opacity=0.9*f; p.s.scale.setScalar(p.sc*(0.6+0.4*f));
+        }
         const pullR=h.r*1.7;
         for(const m of monsters){ if(m.dead) continue;
           const dx=h.x-m.pos.x, dz=h.z-m.pos.z, d=Math.hypot(dx,dz)||0.001;
@@ -4489,30 +4651,37 @@ if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity
           }
         }
         if(h.t>=h.dur){
-          if((player.singularity||0)>0){ // tier 3: collapse explosion + stun
+          if((player.singularity||0)>0){
             ringFx(h.x,h.z,0xd9b8ff,h.r+2); particles.burst(h.x,1,h.z,0xb388ff,24,5,0.7,2);
             AudioSys.shock();
             for(const m of monsters){ if(m.dead) continue;
               if(Math.hypot(m.pos.x-h.x,m.pos.z-h.z)<h.r+1.5){ applyStun(m,0.8); damageMonster(m, player.dmg*1.6*(1+0.5*player.singularity), 0, 0, false, null, null, true); } }
             floatText(new THREE.Vector3(h.x,0,h.z),'坍缩!','#d9b8ff',18);
           }
-          scene.remove(h.grp); blackHoles.splice(i,1);
+          scene.remove(h.grp);
+          h.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(Array.isArray(o.material)) o.material.forEach(m=>m.dispose()); else o.material.dispose(); } });
+          blackHoles.splice(i,1);
         }
       }
     }
-    // v7.2 quake spikes: grey stone spikes that erupt and crumble
+    // v7.3 quake spikes: bigger warm crystals with a glowing amber tip + dust
     const spikes=[];
     function spawnSpike(x,z){
-      const m=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.9,6), new THREE.MeshToonMaterial({color:0x8a7f70,gradientMap:TOON_GRAD,roughness:0.8}));
-      m.position.set(x,-0.4,z); scene.add(m);
-      spikes.push({m,life:0,span:1.1});
+      const grp=new THREE.Group();
+      const m=new THREE.Mesh(new THREE.ConeGeometry(0.3,1.35,6), new THREE.MeshToonMaterial({color:0xa08b62,gradientMap:TOON_GRAD,roughness:0.7,emissive:0x3a2408,emissiveIntensity:0.55}));
+      m.position.y=0.18; grp.add(m);
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(0.12,10,8), new THREE.MeshToonMaterial({color:0xffc93c,emissive:0xff9d00,emissiveIntensity:0.9,gradientMap:TOON_GRAD}));
+      tip.position.y=0.92; grp.add(tip);
+      grp.position.set(x,-0.55,z); scene.add(grp);
+      particles.burst(x,0.15,z,0xd9c9a8,6,2.5,0.4,1.2); // dust as it bursts out
+      spikes.push({grp,m,tip,life:0,span:1.15});
     }
     function updateSpikes(dt){
       for(let i=spikes.length-1;i>=0;i--){ const s=spikes[i]; s.life+=dt;
         const p=Math.min(1,s.life/0.25);
-        s.m.position.y=-0.4+0.75*p;
-        if(s.life>0.7) s.m.scale.setScalar(Math.max(0.01,1-(s.life-0.7)/0.4));
-        if(s.life>=s.span){ scene.remove(s.m); s.m.geometry.dispose(); s.m.material.dispose(); spikes.splice(i,1); } }
+        s.grp.position.y=-0.55+0.9*p;
+        if(s.life>0.7) s.grp.scale.setScalar(Math.max(0.01,1-(s.life-0.7)/0.45));
+        if(s.life>=s.span){ scene.remove(s.grp); s.grp.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material) o.material.dispose(); }); spikes.splice(i,1); } }
     }
     // v7.2 tornado: a pale swirl that orbits the hero and drags monsters it touches
     let tornadoMesh=null, tornadoAng=0;
@@ -4520,10 +4689,12 @@ if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity
       if(!(player.tornado>0) || (G.mode!=='playing'&&G.mode!=='guestplay')){ if(tornadoMesh) tornadoMesh.visible=false; return; }
       if(!tornadoMesh){
         tornadoMesh=new THREE.Group();
-        for(let k=0;k<3;k++){
-          const ring=new THREE.Mesh(new THREE.TorusGeometry(0.55+k*0.28,0.14,8,20), new THREE.MeshBasicMaterial({color:0xbfefff,transparent:true,opacity:0.55}));
-          ring.rotation.x=Math.PI/2; ring.position.y=0.5+k*0.55; tornadoMesh.add(ring);
+        for(let k=0;k<4;k++){ // v7.3: 4 rings, wider base, plus a funnel cone
+          const ring=new THREE.Mesh(new THREE.TorusGeometry(0.7+k*0.28,0.2,8,20), new THREE.MeshBasicMaterial({color:0xbfefff,transparent:true,opacity:0.68-0.06*k}));
+          ring.rotation.x=Math.PI/2; ring.position.y=0.4+k*0.55; tornadoMesh.add(ring);
         }
+        const funnel=new THREE.Mesh(new THREE.ConeGeometry(1.15,2.3,16,1,true), new THREE.MeshBasicMaterial({color:0xbfefff,transparent:true,opacity:0.3,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+        funnel.rotation.x=Math.PI; funnel.position.y=1.35; tornadoMesh.add(funnel); // apex down = proper funnel
         scene.add(tornadoMesh);
       }
       tornadoMesh.visible=true;
@@ -4531,6 +4702,7 @@ if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity
       const tx=player.pos.x+Math.cos(tornadoAng)*1.7, tz=player.pos.z+Math.sin(tornadoAng)*1.7;
       tornadoMesh.position.set(tx,0,tz);
       tornadoMesh.rotation.y+=dt*5;
+      if(Math.random()<dt*9) spawnFadeSprite(tx,0.3+Math.random()*1.2,tz,TEX.glowWarm,0xbfefff,0.55,0.5,1.6); // v7.3: dust rising in the funnel
       for(const m of monsters){ if(m.dead) continue;
         const d=Math.hypot(m.pos.x-tx,m.pos.z-tz);
         if(d<1.4){ const a=Math.atan2(m.pos.z-player.pos.z,m.pos.x-player.pos.x);
@@ -4588,8 +4760,7 @@ function updateMonsters(dt){
         player.shockT=(player.shockT||0)-dt;
         if(player.shockT<=0){ player.shockT=6;
           const R=6+0.7*player.shockLv;
-          ringFx(player.pos.x,player.pos.z,0xffd968,R);
-          ringFx(player.pos.x,player.pos.z,0xffffff,R*0.7);
+          spawnShockwave(player.pos.x,player.pos.z,R); // v7.3: real expanding shockwave ring + glow + dust, not two faint flat rings
           AudioSys.shock(); G.shake=Math.max(G.shake,0.18);
           for(const m of monsters){ if(m.dead) continue;
             const d=m.pos.distanceTo(player.pos);
@@ -4616,7 +4787,7 @@ function updateMonsters(dt){
           near.forEach((m,i)=>{
             const a=Math.atan2(m.pos.z-player.pos.z,m.pos.x-player.pos.x);
             m.pos.x+=Math.cos(a)*1.6; m.pos.z+=Math.sin(a)*1.6;
-            spawnFadeSprite(m.pos.x,m.pos.y+1.1,m.pos.z,TEX.glowWarm,0x7ce8ff,2.4,0.3,0);
+            spawnWindBlade(player.pos,m.pos); // v7.3: a visible curved blade flies to the monster, not just a glow sprite
             particles.burst(m.pos.x,m.pos.y+1,m.pos.z,0x7ce8ff,6,3,0.4,1.4);
             damageMonster(m, player.dmg*0.9*(1+0.4*player.windLv), 0, 0, false, null, null, true);
             floatText(m.pos,'风刃!','#7ce8ff',14);
@@ -4625,6 +4796,7 @@ function updateMonsters(dt){
         }
       }
       updateBlackHoles(dt);
+      updateShockwaves(dt); updateWindBlades(dt);
       updateSpikes(dt);
       updateTornado(dt);
       const targets=[player.pos];
@@ -5767,7 +5939,7 @@ podiumVis(){ const p=decorGroup.getObjectByName('podium'), r=decorGroup.getObjec
         return { display:el.style.display, w:el.offsetWidth, h:el.offsetHeight,
           narrow:layer?layer.classList.contains('narrow'):null,
           bars:document.querySelectorAll('#hpBars .hpbar').length }; },
-version:'7.2'
+version:'7.3'
     };
     // auto-pick upgrade / enter portal while bot is on (checked via interval)
     setInterval(()=>{ if(G.bot&&G.mode==='upgrade') window.__SG.pickUpgrade(); if(G.bot&&G.mode==='portal') window.__SG.enterPortal(); },600);
