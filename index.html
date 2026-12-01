@@ -430,6 +430,49 @@
         .wave-chip .remain{ display:none; }
         #hud .hud-mid{ top:58px; } /* clear the score pill: was grazing it by ~3px */
       }
+      /* ---------- v6.8 FIX 1: phone controls + wider view ---------- */
+      /* bigger joystick: base 128px -> 168px, knob 58px -> 76px (JS travel
+         44 -> 56 in joyMove). This rule sits last so it beats the
+         max-height:430px shrink (112px) that real-landscape phones hit. */
+      #joyBase{ width:168px; height:168px; left:20px; bottom:calc(26px + env(safe-area-inset-bottom)); }
+      #joyKnob{ width:76px; height:76px; }
+      /* top HUD tighter on touch: smaller coin/score pill, less chrome */
+      body.is-touch .hud-score{ min-width:0; padding:5px 10px 6px; }
+      body.is-touch .hud-score .score-num{ font-size:18px; }
+      body.is-touch .hud-score .score-sub{ font-size:10px; gap:7px; }
+      /* HP card OFF the joystick: slim horizontal strip along the top edge.
+         Real landscape (short viewport, e.g. 844x390 in Chrome): strip sits
+         under the top HUD row, centred — boss bar (top:104px) still clears it.
+         The strip keeps hearts + 体力 + 大招, hides 经验 + the hint line. */
+      @media (max-height:430px){
+        body.is-touch .hud-bl{
+          left:50%; right:auto; top:calc(56px + env(safe-area-inset-top)); bottom:auto;
+          width:min(340px,58vw); padding:5px 10px 6px; transform:translateX(-50%);
+          display:flex; align-items:center; gap:10px;
+        }
+        body.is-touch .hud-bl .hearts{ margin-bottom:0; }
+        body.is-touch .hud-bl .heart{ width:18px; height:16px; }
+        body.is-touch .hud-bl .heart svg{ width:18px; height:16px; }
+        body.is-touch .hud-bl .bar-row{ flex:1; margin-top:0; }
+        body.is-touch .hud-bl .bar-row:nth-child(3){ display:none; }
+        body.is-touch .hud-bl .bar-row .bar-label{ width:24px; font-size:10px; }
+        body.is-touch .hud-bl .next-up{ display:none; }
+      }
+      /* CSS-rotated portrait webview: the wrapper's top edge IS the physical
+         top edge once rotated, so the strip goes on the top edge itself,
+         centred between the score pill (left) and the system buttons (right). */
+      body.rotated.is-touch .hud-bl{
+        left:50%; right:auto; top:calc(8px + env(safe-area-inset-top)); bottom:auto;
+        width:380px; padding:5px 10px 6px; transform:translateX(-50%);
+        display:flex; align-items:center; gap:10px;
+      }
+      body.rotated.is-touch .hud-bl .hearts{ margin-bottom:0; }
+      body.rotated.is-touch .hud-bl .heart{ width:18px; height:16px; }
+      body.rotated.is-touch .hud-bl .heart svg{ width:18px; height:16px; }
+      body.rotated.is-touch .hud-bl .bar-row{ flex:1; margin-top:0; }
+      body.rotated.is-touch .hud-bl .bar-row:nth-child(3){ display:none; }
+      body.rotated.is-touch .hud-bl .bar-row .bar-label{ width:24px; font-size:10px; }
+      body.rotated.is-touch .hud-bl .next-up{ display:none; }
     </style>
   </head>
   <body>
@@ -516,7 +559,7 @@
 
       <!-- CAMP / MENU -->
       <div class="overlay" id="campOverlay">
-        <div class="version-badge" id="versionBadge" aria-label="当前版本 v6.7"><span class="vb-label">版本</span><span>v6.7</span></div>
+        <div class="version-badge" id="versionBadge" aria-label="当前版本 v6.9"><span class="vb-label">版本</span><span>v6.9</span></div>
         <div class="panel sheet">
           <h1>星光小队<span class="t-star">出击</span></h1>
           <p class="tagline">星星徽记的小队，亮晶晶的星星弹——打跑夜里的捣蛋怪！</p>
@@ -547,7 +590,7 @@
             <b>电脑：</b>WASD 移动，鼠标瞄准，按住左键蓄力，空格闪避，Shift 放大招。<br/>
             <b>小技巧：</b>连续击败不断连击，分数翻倍；闪避的瞬间无敌，别舍不得用；大招攒满了别留着过年。<br/>
             <b>大招：</b>小泡是<b>星河落雨</b>（星星接连坠落，砸中并麻痹最近的 6 只怪兽），小圆是<b>星愿绽放</b>（击退并冻慢周围怪兽，回复 35% 体力）。<br/>
-            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：毒素/天雷/藤蔓元素词条与藤蔓法杖、冰晶魔杖（状态像素技法同上 pixelfx）· v6.7</span>
+            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v6.9</span>
           </div>
           <div class="coop-box" id="coopBox">
             <div class="coop-grid">
@@ -702,7 +745,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.ctx = new AC();
         this.master = this.ctx.createGain(); this.master.gain.value = this.muted?0:0.5;
         this.master.connect(this.ctx.destination);
-        this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.9;
+        this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = 0.85; // v6.8: 0.9 -> 0.85, gentler on phone speakers
         this.sfxGain.connect(this.master);
         this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = 0.34;
         this.musicGain.connect(this.master);
@@ -730,13 +773,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           }catch(e){}
         }
       },
-      playBuf(name,vol){
+      // v6.8 SFX SOFTENING: Earshot buffers are bright by design (zap: 54% of
+      // energy >4kHz, freeze: crest 10.9 spiky transient). playBuf now takes an
+      // optional low-pass cutoff and always ramps in over ~18ms, so no sharp
+      // click/transient reaches the speaker. Volumes below were also cut.
+      playBuf(name,vol,cutoff){
         const b=this._buf&&this._buf[name]; if(!b||!this.ctx) return false;
         try{
           const s=this.ctx.createBufferSource(); s.buffer=b;
           s.playbackRate.value=1+rand(-0.07,0.07);
-          const g=this.ctx.createGain(); g.gain.value=vol||0.5;
-          s.connect(g); g.connect(this.sfxGain||this.master); s.start();
+          const g=this.ctx.createGain(); const t0=this.ctx.currentTime;
+          g.gain.setValueAtTime(0.0001,t0);
+          g.gain.exponentialRampToValueAtTime(vol||0.5,t0+0.018); // soft attack
+          if(cutoff){ const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=cutoff; f.Q.value=0.4; s.connect(f); f.connect(g); }
+          else s.connect(g);
+          g.connect(this.sfxGain||this.master); s.start();
           return true;
         }catch(e){ return false; }
       },
@@ -765,16 +816,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       },
       shoot(w){ const v=this.vary();
         if(w==='hammer'){ this.tone(150*v.det,0.18,'sine',0.22*v.gain,70); this.noise(0.12,0.12*v.gain,300,0.7); }
-        else if(w==='bow'){ this.tone(880*v.det,0.12,'triangle',0.14*v.gain,420); this.noise(0.06,0.07*v.gain,3200,1.2); }
+        else if(w==='bow'){ this.tone(880*v.det,0.12,'triangle',0.14*v.gain,420); this.noise(0.06,0.04*v.gain,2600,1.2); }
         else if(w==='blaster'){ this.tone(520*v.det,0.08,'sine',0.16*v.gain,940*v.det); this.noise(0.04,0.05*v.gain,2400,1.4); }
-        else if(w==='sword'){ this.noise(0.18,0.14*v.gain,2800,0.6); this.tone(420*v.det,0.14,'sawtooth',0.08*v.gain,180); }
-        else if(w==='fan'){ [760,990,1240].forEach((f,i)=>this.tone(f*v.det,0.09,'triangle',0.1*v.gain,null,i*0.03)); this.noise(0.1,0.06*v.gain,5200,1.8); }
-        else if(w==='thunder'){ this.noise(0.12,0.16*v.gain,4200,1.6); this.tone(1600*v.det,0.09,'square',0.06*v.gain,700*v.det); }
+        else if(w==='sword'){ this.noise(0.18,0.09*v.gain,2000,0.6); this.tone(420*v.det,0.14,'triangle',0.06*v.gain,180); }
+        else if(w==='fan'){ [760,990,1240].forEach((f,i)=>this.tone(f*v.det,0.09,'triangle',0.1*v.gain,null,i*0.03)); this.noise(0.1,0.04*v.gain,4200,1.8); }
+        else if(w==='thunder'){ this.noise(0.12,0.10*v.gain,2400,1.2); this.tone(1200*v.det,0.09,'triangle',0.05*v.gain,700*v.det); } // v6.8: was 4200Hz noise + square 1600Hz — the harsh one
         else if(w==='moon'){ this.noise(0.2,0.1*v.gain,700,0.7); this.tone(340*v.det,0.16,'sine',0.1*v.gain,680*v.det); }
         else { const base=660*v.det; this.tone(base,0.14,'triangle',0.15*v.gain,base*1.7*v.det); this.noise(0.05,0.05*v.gain,2600,1.4); }
       },
-      chargeShot(){ const v=this.vary(); this.tone(300*v.det,0.3,'sawtooth',0.14*v.gain,900*v.det); this.tone(900*v.det,0.24,'triangle',0.2*v.gain,1800*v.det,0.02); this.noise(0.22,0.12*v.gain,900,0.7); },
-      hit(){ if(this.playBuf('hit',0.5)) return; const v=this.vary(); this.noise(0.07,0.13*v.gain,rand(900,1500)*v.det,1.1); this.tone(rand(300,380)*v.det,0.07,'square',0.07*v.gain,180); },
+      chargeShot(){ const v=this.vary(); this.tone(300*v.det,0.3,'triangle',0.11*v.gain,900*v.det); this.tone(900*v.det,0.24,'triangle',0.16*v.gain,1800*v.det,0.02); this.noise(0.22,0.08*v.gain,700,0.7); },
+      hit(){ if(this.playBuf('hit',0.38,2800)) return; const v=this.vary(); this.noise(0.07,0.10*v.gain,rand(900,1500)*v.det,1.1); this.tone(rand(300,380)*v.det,0.07,'triangle',0.06*v.gain,180); },
       pop(combo){
         const v=this.vary();
         const base=(420+Math.min(combo,20)*28)*v.det;
@@ -783,21 +834,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         this.noise(0.1,0.1*v.gain,2200,0.8);
         if(combo>=5) this.tone(base*2,0.26,'sine',0.12*v.gain,base*3,0.06);
       },
-      coin(){ if(this.playBuf('coin',0.5)) return; const v=this.vary(); const lad=[1,1.06,1.12,1.19,1.26,1.34,1.42,1.5]; const k=lad[Math.min(lad.length-1,(this._combo||0)%lad.length)]; this.tone(rand(1180,1260)*v.det*k,0.09,'square',0.07*v.gain); this.tone(rand(1560,1680)*v.det*k,0.16,'square',0.07*v.gain,null,0.06); },
+      coin(){ if(this.playBuf('coin',0.5)) return; const v=this.vary(); const lad=[1,1.06,1.12,1.19,1.26,1.34,1.42,1.5]; const k=lad[Math.min(lad.length-1,(this._combo||0)%lad.length)]; this.tone(rand(1180,1260)*v.det*k,0.09,'triangle',0.06*v.gain); this.tone(rand(1560,1680)*v.det*k,0.16,'triangle',0.06*v.gain,null,0.06); }, // v6.8: square -> triangle, still a bright two-note coin
       roar(){ // boss entrance / phase 2: Earshot roar, else synth low growl + impact
-        if(this.playBuf('roar',0.6)) return;
-        this.tone(98,0.7,'sawtooth',0.2,55); this.tone(147,0.6,'sawtooth',0.13,82,0.08);
-        this.noise(0.5,0.14,320,0.6); this.tone(196,0.4,'square',0.08,392,0.15);
+        if(this.playBuf('roar',0.42,900)) return;
+        this.tone(98,0.7,'triangle',0.13,55); this.tone(147,0.6,'triangle',0.09,82,0.08);
+        this.noise(0.5,0.10,240,0.6); this.tone(196,0.4,'triangle',0.05,392,0.15);
       },
       gem(){ this.tone(rand(880,990),0.12,'sine',0.1,1500); },
       dash(){ this.noise(0.16,0.12,700,0.6); this.tone(240,0.14,'sine',0.06,520); },
-      hurt(){ this.tone(220,0.2,'sawtooth',0.16,90); this.noise(0.14,0.12,500,0.8); },
+      hurt(){ this.tone(220,0.2,'triangle',0.12,90); this.noise(0.14,0.09,400,0.8); }, // v6.8: sawtooth -> triangle
       skill(){ [523,659,784,1046].forEach((f,i)=>this.tone(f,0.3,'triangle',0.14,null,i*0.05)); this.noise(0.4,0.1,1600,0.5,0.05); },
       levelup(){ [523,659,784,1046,1318].forEach((f,i)=>this.tone(f,0.22,'triangle',0.13,null,i*0.07)); },
       waveclear(){ [392,523,659,784].forEach((f,i)=>this.tone(f,0.26,'triangle',0.13,null,i*0.09)); },
-      bossWarn(){ this.tone(146,0.5,'sawtooth',0.16,110); this.tone(146,0.5,'sawtooth',0.16,110,0.35); },
+      bossWarn(){ this.tone(146,0.5,'triangle',0.12,110); this.tone(146,0.5,'triangle',0.12,110,0.35); }, // v6.8: sawtooth -> triangle
       gameover(){ [392,330,262,196].forEach((f,i)=>this.tone(f,0.34,'triangle',0.13,null,i*0.16)); },
-      ding(){ const v=this.vary(); this.tone(2093*v.det,0.16,'sine',0.11*v.gain); this.tone(2637*v.det,0.22,'sine',0.08*v.gain,null,0.03); this.noise(0.06,0.05,5200,2); },
+      ding(){ const v=this.vary(); this.tone(2093*v.det,0.16,'sine',0.11*v.gain); this.tone(2637*v.det,0.22,'sine',0.08*v.gain,null,0.03); this.noise(0.06,0.04,4200,2); },
       spawnPop(){ const v=this.vary(); this.tone(rand(240,300)*v.det,0.09,'sine',0.045*v.gain,520*v.det); },
       // boss tension layer: low pulse + minor arp under the music while a boss lives
       setBossTension(on){
@@ -816,21 +867,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       },
       click(){ this.tone(740,0.07,'triangle',0.1,980); },
       portal(){ const v=this.vary(); [523,659,784,1046,1318,1568].forEach((f,i)=>this.tone(f*v.det,0.32,'triangle',0.12*v.gain,null,i*0.07)); this.noise(0.5,0.07,3200,1.2,0.1); },
-      weaponSwap(){ const v=this.vary(); this.tone(880*v.det,0.1,'square',0.09*v.gain,1320*v.det); this.tone(1320*v.det,0.18,'triangle',0.12*v.gain,null,0.07); this.noise(0.08,0.06,5200,2); },
+      weaponSwap(){ const v=this.vary(); this.tone(880*v.det,0.1,'triangle',0.07*v.gain,1320*v.det); this.tone(1320*v.det,0.18,'triangle',0.10*v.gain,null,0.07); this.noise(0.08,0.04,3200,2); }, // v6.8: square -> triangle
       floorClear(){ const v=this.vary(); [392,523,659,784,1046].forEach((f,i)=>this.tone(f*v.det,0.3,'triangle',0.14*v.gain,null,i*0.1)); this.noise(0.4,0.08,3000,1,0.1); },
-      shield(){ const v=this.vary(); this.tone(1200*v.det,0.12,'sine',0.16*v.gain,700*v.det); this.noise(0.1,0.1*v.gain,4200,2); },
-      freeze(){ if(this.playBuf('freeze',0.55)) return; const v=this.vary(); this.tone(1560*v.det,0.28,'sine',0.14*v.gain,340*v.det); this.tone(2093*v.det,0.2,'sine',0.09*v.gain,520*v.det,0.05); this.noise(0.22,0.07*v.gain,5600,2.4); },
+      shield(){ const v=this.vary(); this.tone(1200*v.det,0.12,'sine',0.16*v.gain,700*v.det); this.noise(0.1,0.06*v.gain,2600,2); }, // v6.8: 4200Hz hiss -> 2600Hz
+      freeze(){ if(this.playBuf('freeze',0.38,3800)) return; const v=this.vary(); this.tone(1560*v.det,0.28,'sine',0.14*v.gain,340*v.det); this.tone(2093*v.det,0.2,'sine',0.09*v.gain,520*v.det,0.05); this.noise(0.22,0.05*v.gain,3600,2.0); }, // v6.8: buffer was crest 10.9 + 60% >4kHz — low-passed, quieter
       meteorBoom(){ const v=this.vary(); this.tone(150*v.det,0.34,'sine',0.26*v.gain,42); this.noise(0.3,0.16*v.gain,700,0.7); this.tone(880*v.det,0.16,'triangle',0.1*v.gain,220*v.det); },
-      meteorCall(){ const v=this.vary(); [1046,1318,1568].forEach((f,i)=>this.tone(f*v.det,0.24,'sine',0.09*v.gain,null,i*0.06)); this.noise(0.4,0.05*v.gain,3600,1.4,0.05); },
+      meteorCall(){ const v=this.vary(); [1046,1318,1568].forEach((f,i)=>this.tone(f*v.det,0.24,'sine',0.09*v.gain,null,i*0.06)); this.noise(0.4,0.04*v.gain,3000,1.4,0.05); },
       heal(){ const v=this.vary(); [784,988,1175,1318].forEach((f,i)=>this.tone(f*v.det,0.22,'sine',0.08*v.gain,null,i*0.06)); },
-      chain(){ const v=this.vary(); this.noise(0.12,0.14*v.gain,3500,1.6); this.tone(1800*v.det,0.1,'square',0.08*v.gain,900*v.det); },
+      chain(){ const v=this.vary(); this.noise(0.12,0.08*v.gain,1800,1.0); this.tone(1400*v.det,0.1,'triangle',0.05*v.gain,900*v.det); }, // v6.8: was 3500Hz noise + square — the harsh crackle
       zap(){ // chain-lightning crackle: Earshot zap, else the synth chain crackle
-        if(this.playBuf('zap',0.55)) return; this.chain();
+        if(this.playBuf('zap',0.32,2400)) return; this.chain(); // v6.8: buffer 54% >4kHz — low-passed to 2.4k, vol 0.55 -> 0.32
+      },
+      vine(){ // v6.8 NEW: the vine sound is finally a VINE sound, not the lightning zap.
+        // soft leaf rustle (band-passed noise around 900Hz) + low woody thumps — still leafy, never a crackle
+        const v=this.vary();
+        this.noise(0.35,0.10*v.gain,900,0.7);
+        this.tone(196*v.det,0.3,'sine',0.10*v.gain,147*v.det,0.02);
+        this.tone(147*v.det,0.35,'sine',0.07*v.gain,98*v.det,0.08);
       },
       beam(){ // Nova Beam swell: Earshot beam, else a bright synth shimmer
-        if(this.playBuf('beam',0.5)) return; const v=this.vary(); this.tone(880*v.det,0.5,'sine',0.1*v.gain,1760*v.det); this.tone(1320*v.det,0.45,'triangle',0.07*v.gain,1980*v.det,0.05);
+        if(this.playBuf('beam',0.38,3200)) return; const v=this.vary(); this.tone(880*v.det,0.5,'sine',0.1*v.gain,1760*v.det); this.tone(1320*v.det,0.45,'triangle',0.07*v.gain,1980*v.det,0.05); // v6.8: buffer 60% >4kHz — low-passed, quieter
       },
-      bossHit(){ const v=this.vary(); this.tone(180*v.det,0.14,'sawtooth',0.12*v.gain,90); this.noise(0.1,0.1*v.gain,800,0.8); },
+      bossHit(){ const v=this.vary(); this.tone(180*v.det,0.14,'triangle',0.09*v.gain,90); this.noise(0.1,0.07*v.gain,600,0.8); }, // v6.8: sawtooth -> triangle
       startMusic(){
         if(!this.ctx || this.musicStarted) return;
         this.musicStarted=true;
@@ -961,6 +1019,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         g.beginPath(); g.arc(50,74,7,0,TAU); g.fill();
         g.beginPath(); g.arc(76,92,5,0,TAU); g.fill();
         g.beginPath(); g.arc(66,52,4,0,TAU); g.fill(); });
+      TEX.root = makeCanvas(128,128,(g)=>{ // v6.8: vine-knot icon for 紧束/root (drawn, no emoji)
+        g.strokeStyle='#2f8f3e'; g.lineWidth=10; g.lineCap='round';
+        g.beginPath(); g.moveTo(64,118); g.bezierCurveTo(40,92,44,60,64,44); g.bezierCurveTo(84,60,88,92,64,118); g.stroke();
+        g.fillStyle='#58d68f';
+        g.beginPath(); g.ellipse(44,66,22,11,-0.7,0,TAU); g.fill();
+        g.beginPath(); g.ellipse(86,66,22,11,0.7,0,TAU); g.fill();
+        g.beginPath(); g.ellipse(64,30,12,20,0,0,TAU); g.fill();
+        g.fillStyle='#1e9e57'; g.beginPath(); g.arc(64,74,9,0,TAU); g.fill(); });
+      TEX.slow = makeCanvas(128,128,(g)=>{ // v6.8: blue wind-swirl icon for 减速/slow (was reusing the snowflake)
+        g.strokeStyle='#7cc6ff'; g.lineWidth=9; g.lineCap='round';
+        g.beginPath(); g.arc(64,64,40,0.6,5.2); g.stroke();
+        g.beginPath(); g.arc(64,64,22,2.2,6.0); g.stroke();
+        g.fillStyle='#dff4ff'; g.beginPath(); g.arc(64,64,8,0,TAU); g.fill(); });
       TEX.flame = makeCanvas(128,128,(g)=>{ const gr=g.createRadialGradient(64,84,4,64,70,62);
         gr.addColorStop(0,'#ffe97a'); gr.addColorStop(0.55,'#ff8a3c'); gr.addColorStop(1,'#ff3b30');
         g.fillStyle=gr; g.beginPath(); g.moveTo(64,6);
@@ -1491,7 +1562,11 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       const orbitGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowWarm,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending,color:0xffd968}));
       orbitGlow.scale.set(0.55,0.55,1); orbitStar.add(orbitGlow);
       g.add(orbitStar);
-      g.userData={body,head,arm,armL,legL:legs.legL,legR:legs.legR,star:weapon.core,glow:weapon.glow,weaponGroup:weapon.group,kind,eyes,cape:collarPivot,ears,blinkT:rand(2,5),blink:0,orbitStar};
+      const orbitStar2=new THREE.Mesh(starGeometry(0.045,0.022,0.02),matLight);
+      const orbitGlow2=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glowCool,transparent:true,opacity:0.45,depthWrite:false,blending:THREE.AdditiveBlending,color:0xbfe9ff}));
+      orbitGlow2.scale.set(0.34,0.34,1); orbitStar2.add(orbitGlow2);
+      g.add(orbitStar2); // v6.9: second, smaller companion sparkle trailing opposite the gold star
+      g.userData={body,head,arm,armL,legL:legs.legL,legR:legs.legR,star:weapon.core,glow:weapon.glow,weaponGroup:weapon.group,kind,eyes,cape:collarPivot,ears,blinkT:rand(2,5),blink:0,orbitStar,orbitStar2};
       return g;
     }
     // cloth & ear life: cape vertices ripple, ears spring, head tilts with motion.
@@ -1503,6 +1578,7 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       const t=G.time;
       if(ud.ears) ud.ears.forEach((e,i)=>{ e.rotation.x=Math.sin(t*6.4+i*1.9)*0.07*(1+moveAmt*0.12); });
       if(ud.orbitStar){ const oa=t*2.1+(ud.kind==='yuan'?2.2:0); ud.orbitStar.position.set(Math.cos(oa)*0.62,1.66+Math.sin(t*3.1)*0.09,Math.sin(oa)*0.62); ud.orbitStar.rotation.y=-oa; ud.orbitStar.rotation.z=Math.sin(t*4.2)*0.3; }
+      if(ud.orbitStar2){ const ob=-t*1.7+(ud.kind==='yuan'?2.2:0)+2.4; ud.orbitStar2.position.set(Math.cos(ob)*0.52,1.38+Math.sin(t*2.6+1.3)*0.08,Math.sin(ob)*0.52); ud.orbitStar2.rotation.y=-ob; ud.orbitStar2.rotation.z=Math.sin(t*3.6)*0.4; } // v6.9
       if(ud.head){
         ud.head.rotation.z=Math.sin(t*2.2)*0.03+Math.min(0.05,moveAmt*0.005)*Math.sin(t*7);
         ud.head.rotation.x=0.03+Math.min(0.09,moveAmt*0.011);
@@ -1799,7 +1875,7 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       // ---- status-effect visuals, toggled by updateMonsterStatusFx ----
       // ice shell: a translucent ice gem encasing the whole body while frozen
       const iceShell=new THREE.Mesh(new THREE.IcosahedronGeometry(r*1.28,1),
-        new THREE.MeshStandardMaterial({color:0xbfe9ff,transparent:true,opacity:0.38,roughness:0.12,metalness:0.05,emissive:0x9adcff,emissiveIntensity:0.3,depthWrite:false}));
+        new THREE.MeshStandardMaterial({color:0xbfe9ff,transparent:true,opacity:0.45,roughness:0.12,metalness:0.05,emissive:0x9adcff,emissiveIntensity:0.3,depthWrite:false}));
       iceShell.position.y=r*1.0; iceShell.visible=false; iceShell.raycast=()=>{}; body.add(iceShell);
       // burn flames: two flame sprites riding on the body while burning
       const flames=[];
@@ -1828,23 +1904,29 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
         sp.scale.set(sc,sc,1); sp.position.set(x,0,0); sp.visible=false; sp.renderOrder=1002;
         statusGroup.add(sp); return sp;
       };
-      const icoFreeze=mkIcon(TEX.snow,0.44,-0.48), icoStun=mkIcon(TEX.boltIcon,0.44,-0.16), icoBurn=mkIcon(TEX.flame,0.44,0.16), icoPoison=mkIcon(TEX.poison,0.44,0.48);
-      // v6.5 vine-root prop: four green vine cones + a root ring at the feet,
-      // shown while the monster is rooted by the 森林藤蔓 upgrade
+      // v6.8: six status slots — freeze / stun / burn / poison / root / slow all
+      // get their own icon (slow no longer borrows the snowflake, root finally has one)
+      const icoFreeze=mkIcon(TEX.snow,0.4,-0.6), icoStun=mkIcon(TEX.boltIcon,0.4,-0.36), icoBurn=mkIcon(TEX.flame,0.4,-0.12), icoPoison=mkIcon(TEX.poison,0.4,0.12), icoRoot=mkIcon(TEX.root,0.44,0.36), icoSlow=mkIcon(TEX.slow,0.4,0.6);
+      // v6.8 vine-root prop: SIX bigger green vine cones wrapping the body +
+      // a root mound + a thick root ring at the feet, shown while rooted.
+      // v6.5's four thin cones were too small to read — ri saw no root at all.
       const vines=new THREE.Group(); vines.visible=false; g.add(vines);
-      for(let i=0;i<4;i++){
-        const a=i/4*TAU+0.4;
-        const vc=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.85,6),
-          new THREE.MeshStandardMaterial({color:0x3fae4a,roughness:0.8,emissive:0x1e7a34,emissiveIntensity:0.35}));
-        vc.position.set(Math.cos(a)*r*0.72,0.4,Math.sin(a)*r*0.72);
+      const mound=new THREE.Mesh(new THREE.SphereGeometry(r*0.95,14,10),
+        new THREE.MeshStandardMaterial({color:0x2f8f3e,roughness:0.9,emissive:0x1e7a34,emissiveIntensity:0.25}));
+      mound.scale.set(1,0.22,1); mound.position.y=0.04; mound.raycast=()=>{}; vines.add(mound);
+      for(let i=0;i<6;i++){
+        const a=i/6*TAU+0.4;
+        const vc=new THREE.Mesh(new THREE.ConeGeometry(0.13,1.05,6),
+          new THREE.MeshStandardMaterial({color:0x3fae4a,roughness:0.8,emissive:0x1e7a34,emissiveIntensity:0.4}));
+        vc.position.set(Math.cos(a)*r*0.66,0.5,Math.sin(a)*r*0.66);
         vc.rotation.set(Math.sin(a)*0.5,0,-Math.cos(a)*0.5); vc.raycast=()=>{}; vines.add(vc);
-        const leaf=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),
+        const leaf=new THREE.Mesh(new THREE.SphereGeometry(0.14,8,6),
           new THREE.MeshStandardMaterial({color:0x58d68f,roughness:0.7}));
-        leaf.scale.set(1.3,0.45,0.7); leaf.position.set(Math.cos(a)*r*0.86,0.72,Math.sin(a)*r*0.86); leaf.raycast=()=>{}; vines.add(leaf);
+        leaf.scale.set(1.3,0.45,0.7); leaf.position.set(Math.cos(a)*r*0.82,0.92,Math.sin(a)*r*0.82); leaf.raycast=()=>{}; vines.add(leaf);
       }
-      const vring=new THREE.Mesh(new THREE.TorusGeometry(r*0.95,0.045,8,22),
-        new THREE.MeshStandardMaterial({color:0x2f8f3e,roughness:0.85}));
-      vring.rotation.x=Math.PI/2; vring.position.y=0.06; vring.raycast=()=>{}; vines.add(vring);
+      const vring=new THREE.Mesh(new THREE.TorusGeometry(r*0.95,0.07,8,22),
+        new THREE.MeshStandardMaterial({color:0x2f8f3e,roughness:0.85,emissive:0x1e7a34,emissiveIntensity:0.3}));
+      vring.rotation.x=Math.PI/2; vring.position.y=0.08; vring.raycast=()=>{}; vines.add(vring);
       // v6.4: soft aura glow in the monster's own colour behind the body —
       // lifts the monster off the ground visually (part of the old "can't
       // read the monster / its bar" complaint was the body melting into the
@@ -1855,7 +1937,7 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       const blob=new THREE.Mesh(new THREE.CircleGeometry(r*0.85,20),
         new THREE.MeshBasicMaterial({color:0x1d2a52,transparent:true,opacity:0.2,depthWrite:false}));
       blob.rotation.x=-Math.PI/2; blob.position.y=0.015; g.add(blob);
-      g.userData={body,core:(type==='boss'?body.children.find(c=>c.name==='core'):core),mat,origColor:def.color,icoFreeze,icoStun,icoBurn,icoPoison,vines,eyes,arms,iceShell,flames,stunStars,aura,
+      g.userData={body,core:(type==='boss'?body.children.find(c=>c.name==='core'):core),mat,origColor:def.color,icoFreeze,icoStun,icoBurn,icoPoison,icoRoot,icoSlow,vines,eyes,arms,iceShell,flames,stunStars,aura,
         weakPoint:body.userData.weakPoint||null, weakGlow:body.userData.weakGlow||null,
         horns:body.userData.horns||null, crown:body.userData.crown||null};
       return g;
@@ -1929,8 +2011,8 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       const sky=new THREE.Mesh(new THREE.SphereGeometry(150,24,16),
         new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,fog:false}));
       scene.add(sky); skyMesh=sky;
-      camera = new THREE.PerspectiveCamera(46, 1, 0.1, 220);
-      camera.position.set(0, 11, 13);
+      camera = new THREE.PerspectiveCamera(52, 1, 0.1, 220); // v6.8: 46 -> 52, wider view
+      camera.position.set(0, 12, 15);
 
  const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x3f6b4f, 1.05); scene.add(hemi); hemiLight=hemi;
       sunLight = new THREE.DirectionalLight(0xffd9a0, 1.9);
@@ -2415,10 +2497,13 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       player.shieldCdMax=0; player.shieldTimer=0; player.coinMul=1; player.xpMul=1; player.revive=false;
       player.slowOnHit=0; player.burnOnHit=0; player.chain=0; player.ultRange=1; player.ultDmg=1; player.chargeRate=1;
       player.poisonOnHit=0; player.skyBolt=0; player.vineLv=0; player.vineT=0; player.vineEx=0; player.frostEx=0;
+      player.rootOnHit=0; player.starfall=0; player.starfallT=0; player.ember=0; // v6.8
       player.orbit=0; player.thorns=0; player.berserk=0; player.regen=0; player.split=0; player.critDmg=2; player.frostDash=0; player.dashBuff=0; player.dashBuffT=0; player.execute=0; player.killNova=0; player.novaCount=0;
  player.shieldT=0; player.fieldT=0; player.skillRange=1; player.skillPower=1; player.landT=0; player._dashing=false;
 player.skillTargets=0; player.thunderEx=0; player.moonEx=0; player.bowEx=0;
       player.wandEx=0; player.hammerEx=0; player.blasterEx=0; player.swordEx=0; player.fanEx=0; player.rainEx=0; player.dashNova=0; player.bloomShield=0;
+      player.thunderJudgement=0; player.vineStrangle=0; player.frostShatter=0; player.wandMeteor=0; // v6.8
+      player.poisonBloom=0; player.sparkChain=0; player.bowFrost=0; player.hammerBurn=0; // v6.9
       if(shieldMesh) shieldMesh.visible=false; if(fieldMesh) fieldMesh.visible=false;
       player.weapon=G.weapon||'wand';
       player.energy=40; player.energyGain=1; player.dashCdMax=2.1; player.upgrades={};
@@ -2505,7 +2590,7 @@ player.skillTargets=0; player.thunderEx=0; player.moonEx=0; player.bowEx=0;
         else t=e;
         if(!t) return;
         let dx=t.clientX-joyCenter.x, dy=t.clientY-joyCenter.y;
-        const max=44, len=Math.hypot(dx,dy);
+        const max=56, len=Math.hypot(dx,dy); // v6.8: matches the 168px base / 76px knob
         if(len>max){ dx*=max/len; dy*=max/len; }
         knob.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
         let vx=dx/max, vy=dy/max;
@@ -2779,7 +2864,10 @@ function applyStun(m,dur){ if(m.isBoss) dur*=0.5; m.stunT=Math.max(m.stunT||0,du
 // v6.5 elements: poison (green DoT) and vine root (immobilise), same
 // helper shape as freeze/stun; bosses resist both a little.
 function applyPoison(m,dps,dur){ if(m.isBoss) dps*=0.6; m.poisonT=Math.max(m.poisonT||0,dur); m.poisonDps=Math.max(m.poisonDps||0,dps); }
-function applyRoot(m,dur){ if(m.isBoss) dur*=0.5; m.rootT=Math.max(m.rootT||0,dur); }
+function applyRoot(m,dur){ if(m.isBoss) dur*=0.5; const fresh=(m.rootT||0)<=0; m.rootT=Math.max(m.rootT||0,dur);
+  // v6.8: a fresh root must be OBVIOUS — green ring + spore burst + 紧束! text,
+  // so the player sees the vine wrap the moment it lands (ri saw nothing before)
+  if(fresh && !m.dead){ ringFx(m.pos.x,m.pos.z,0x58d68f,1.6); particles.burst(m.pos.x,0.5,m.pos.z,0x58d68f,8,2.4,0.45,1.6); floatText(m.pos,'紧束!','#58d68f',16); } }
 function spawnSkyBolt(m){ // 天雷引: a jagged bolt falls out of the sky onto the monster
   const top={x:m.pos.x+rand(-0.4,0.4), y:m.pos.y+6.8, z:m.pos.z+rand(-0.4,0.4)};
   spawnBoltLine(top, m.pos);
@@ -2789,9 +2877,12 @@ function spawnSkyBolt(m){ // 天雷引: a jagged bolt falls out of the sky onto 
 function damageMonster(m, dmg, kx, kz, crit, hitX, hitZ, noChain){
       if(m.dead) return;
       if(player.execute>0 && m.hp<m.maxHp*0.3) dmg*=1+0.6*player.execute; // 终结之光
+      if(m.frozen>0 && (player.frostShatter||0)>0) dmg*=1+0.5*player.frostShatter; // v6.8 极寒碎裂: 冻住的怪更脆
       if(crit&&hitX!=null&&hitZ!=null&&pixelParticles) pixelParticles.burst(hitX,1.2,hitZ,0xfff6c9,8,3,0.35,1.2); // pixelfx: square-pixel crit pop
       // upgrade effects on hit: slow, burn, chain lightning on crit
       if(player.slowOnHit>0){ m.slowT=1.2; m.slowMul=Math.max(0.35, 1-0.25*player.slowOnHit); }
+      // v6.8 紧束星弹:命中时有概率直接缠住怪兽 (applyRoot 会播绿环 + 紧束! 文字)
+      if(player.rootOnHit>0 && !noChain && Math.random()<0.15+0.10*player.rootOnHit) applyRoot(m,1.5);
  if(player.burnOnHit>0){ m.burnT=3; m.burnDps=10*player.burnOnHit;}
  // 烈焰剑气 (sword exclusive): every slash leaves the monster burning
  if(player.weapon==='sword'&&(player.swordEx||0)>0){ m.burnT=Math.max(m.burnT||0,2.2); m.burnDps=Math.max(m.burnDps||0,9*player.swordEx); }
@@ -2801,8 +2892,17 @@ function damageMonster(m, dmg, kx, kz, crit, hitX, hitZ, noChain){
  if(player.weapon==='vine'){ applyPoison(m, 6*(1+0.6*(player.vineEx||0)), 3.5);
    if((player.vineEx||0)>0){ m.slowT=Math.max(m.slowT||0,1.1); m.slowMul=Math.min(m.slowMul||1,0.7); } }
  // v6.5 冰晶魔杖 trait: heavy chill on every hit, with a chance to freeze solid
- if(player.weapon==='frost'){ m.slowT=Math.max(m.slowT||0,1.4); m.slowMul=Math.min(m.slowMul||1,0.55);
-   if(Math.random()<0.10+0.06*(player.frostEx||0)) applyFreeze(m, 0.9+0.25*(player.frostEx||0)); }
+ // v6.9 星火电弧: any hit can arc a small visible bolt to the nearest other monster
+if((player.sparkChain||0)>0 && !noChain && Math.random()<0.10+0.08*player.sparkChain){
+  const near=monsters.filter(o=>o!==m&&!o.dead).sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,1);
+  if(near.length){ spawnBoltLine(m.pos,near[0].pos); AudioSys.chain(); damageMonster(near[0], dmg*0.45, 0, 0, false, null, null, true); floatText(near[0].pos,'电弧!','#ffd93c',15); }
+}
+// v6.9 月弓寒霜: bow hits chill hard, sometimes freeze
+if(player.weapon==='bow' && (player.bowFrost||0)>0){ m.slowT=Math.max(m.slowT||0,1.3); m.slowMul=Math.min(m.slowMul||1,0.6); if(Math.random()<0.08+0.07*player.bowFrost) applyFreeze(m,0.8); }
+// v6.9 糖锤焦香: hammer hits leave a sweet scorch — the monster burns
+if(player.weapon==='hammer' && (player.hammerBurn||0)>0){ m.burnT=Math.max(m.burnT||0,2.4); m.burnDps=Math.max(m.burnDps||0,9*player.hammerBurn); }
+if(player.weapon==='frost'){ m.slowT=Math.max(m.slowT||0,1.4); m.slowMul=Math.min(m.slowMul||1,0.55);
+   if(Math.random()<0.10+0.06*(player.frostEx||0)) applyFreeze(m, 0.9+0.25*(player.frostEx||0)+0.35*(player.frostShatter||0)); } // v6.8: 极寒碎裂冻得更久
 // chain lightning: on HIT (not only crit) — visible jagged arcs + paralysis
 if(player.chain>0 &&!noChain && Math.random()<0.45+0.15*player.chain){
 const near=monsters.filter(o=>o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<5.5)
@@ -2813,7 +2913,9 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
 if(player.weapon==='thunder' &&!noChain){
 const near=monsters.filter(o=>o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<5.5)
 .sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,2+(player.thunderEx||0));
-if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); applyStun(o,0.4); damageMonster(o, dmg*0.35*(1+0.25*(player.thunderEx||0)), 0, 0, false, null, null, true);});}
+if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); applyStun(o,0.4); damageMonster(o, dmg*0.35*(1+0.25*(player.thunderEx||0)), 0, 0, false, null, null, true);
+  // v6.8 雷霆审判: 闪电链命中时 30% 再劈一道天雷
+  if(!o.dead && (player.thunderJudgement||0)>0 && Math.random()<0.3*player.thunderJudgement){ spawnSkyBolt(o); o.hp-=dmg*0.5; floatText(o.pos,'审判!','#ffd93c',17); }});}
 }
       m.squash=1; // hit squash-and-stretch
       // boss weak point: golden orb on the chest, 1.5x damage
@@ -2827,6 +2929,14 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
       }
       m.hp-=dmg; m.flash=1; m.kx+=kx; m.kz+=kz;
       if(crit){ G.shake=Math.max(G.shake,0.13); G.hitstop=Math.max(G.hitstop||0,0.025); }
+      // v6.8 星陨暴击: 星星法杖暴击时, 小星星砸向附近一只怪兽
+      if(crit && player.weapon==='wand' && (player.wandMeteor||0)>0 && !noChain){
+        const near=monsters.filter(o=>o!==m&&!o.dead&&o.pos.distanceTo(m.pos)<6).sort((a,b)=>a.pos.distanceTo(m.pos)-b.pos.distanceTo(m.pos)).slice(0,1);
+        if(near.length){ const o=near[0];
+          spawnFadeSprite(o.pos.x,o.pos.y+1.6,o.pos.z,TEX.glowWarm,0xffd968,2.2,0.2,0);
+          ringFx(o.pos.x,o.pos.z,0xffd968,1.4);
+          damageMonster(o, dmg*0.8, 0, 0, false, null, null, true); floatText(o.pos,'星陨!','#ffd968',17); }
+      }
       AudioSys.hit();
       particles.burst(m.pos.x, m.pos.y+1, m.pos.z, (WEAPONS[player.weapon||'wand']||WEAPONS.wand).color, crit?10:5, 3.4, 0.45, 1.4);
       floatText(m.pos, String(Math.round(dmg)), crit?'#ffc93c':'#ffffff', crit?24:16);
@@ -2886,6 +2996,19 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
         [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<2.6) damageMonster(o, player.dmg*0.9*player.split, 0, 0, false); });
         particles.burst(m.pos.x,1,m.pos.z,0xffd968,12,3.6,0.5,1.4);
         G._splitDepth=0;
+      }
+      // v6.8 余烬飞溅: a burning monster dies in embers — neighbours catch fire
+      if(player.ember>0 && (m.burnT||0)>0 && !m.isBoss){
+        [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<2.8){ o.burnT=Math.max(o.burnT||0,2.5); o.burnDps=Math.max(o.burnDps||0,8*player.ember); } });
+        particles.burst(m.pos.x,1,m.pos.z,0xff8a3c,12,3.6,0.5,1.6);
+        ringFx(m.pos.x,m.pos.z,0xff8a3c,2.2);
+      }
+      // v6.9 毒雾绽放: a poisoned monster dies in a green cloud — neighbours are poisoned and slowed
+      if((player.poisonBloom||0)>0 && (m.poisonT||0)>0 && !m.isBoss){
+        [...monsters].forEach(o=>{ if(!o.dead && o.pos.distanceTo(m.pos)<3.0){ applyPoison(o, 6*player.poisonBloom, 3.5); o.slowT=Math.max(o.slowT||0,1.2); o.slowMul=Math.min(o.slowMul||1,0.65); } });
+        particles.burst(m.pos.x,1,m.pos.z,0x58d68f,14,3.4,0.55,1.7);
+        ringFx(m.pos.x,m.pos.z,0x58d68f,2.6);
+        floatText(m.pos,'毒雾!','#58d68f',17);
       }
       const def=MON_DEFS[m.type];
       G.combo++; G.comboTimer=player.comboTime; G.maxCombo=Math.max(G.maxCombo,G.combo);
@@ -3505,7 +3628,21 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
 { id:'swordex', weapon:'sword', name:'烈焰剑气', desc:'星剑的每一斩都点燃怪兽，持续燃烧掉血', max:3, ico:'sword', apply(){ player.swordEx=(player.swordEx||0)+1;}},
 { id:'fanex', weapon:'fan', name:'雪扇纷飞', desc:'折扇每次多扇出 2 片雪花', max:2, ico:'fan', apply(){ player.fanEx=(player.fanEx||0)+1;}},
 { id:'vineex', weapon:'vine', name:'藤蔓滋养', desc:'藤蔓法杖的毒伤 +60%，中毒的怪兽还会被藤蔓拖慢', max:2, ico:'vine', apply(){ player.vineEx=(player.vineEx||0)+1;}},
-{ id:'frostex', weapon:'frost', name:'极寒之心', desc:'冰晶魔杖冻住怪兽的机会大幅提升，冻结也更久', max:2, ico:'snow', apply(){ player.frostEx=(player.frostEx||0)+1;}}
+{ id:'frostex', weapon:'frost', name:'极寒之心', desc:'冰晶魔杖冻住怪兽的机会大幅提升，冻结也更久', max:2, ico:'snow', apply(){ player.frostEx=(player.frostEx||0)+1;}},
+      // v6.8 NEW: 8 more upgrades — 60 total. Every one has a visible in-world effect.
+      { id:'rootshot', name:'紧束星弹', desc:'命中时 25% 用藤蔓缠住怪兽 1.5 秒，动弹不得（每级 +10%）', max:3, ico:'vine', apply(){ player.rootOnHit=(player.rootOnHit||0)+1;}},
+      { id:'starfall', name:'流星召唤', desc:'每 18 秒召唤 3 颗流星，砸向随机的怪兽', max:3, ico:'ult', apply(){ player.starfall=(player.starfall||0)+1; player.starfallT=3;}},
+      { id:'vitality', name:'糖果体魄', desc:'体力上限 +20，并立即回复 20 点体力', max:4, ico:'heart', apply(){ player.maxHp+=20; player.hp=Math.min(player.maxHp,player.hp+20); updateHUD();}},
+      { id:'ember', name:'余烬飞溅', desc:'点燃的怪兽死时爆出火星，烧伤旁边一圈怪', max:3, ico:'flame', apply(){ player.ember=(player.ember||0)+1;}},
+      { id:'thunderjudge', weapon:'thunder', name:'雷霆审判', desc:'雷霆法杖的闪电链命中时，30% 再劈一道天雷', max:2, ico:'bolt', apply(){ player.thunderJudgement=(player.thunderJudgement||0)+1;}},
+      { id:'vinestrangle', weapon:'vine', name:'藤蔓绞杀', desc:'被藤蔓缠住的怪兽持续掉血，每秒 12 点', max:3, ico:'vine', apply(){ player.vineStrangle=(player.vineStrangle||0)+1;}},
+      { id:'frostshatter', weapon:'frost', name:'极寒碎裂', desc:'冻住的怪兽受到的伤害 +50%，冻结时间也更久', max:2, ico:'snow', apply(){ player.frostShatter=(player.frostShatter||0)+1;}},
+      { id:'wandmeteor', weapon:'wand', name:'星陨暴击', desc:'星星法杖暴击时，掉落小星星砸向附近一只怪兽', max:2, ico:'star', apply(){ player.wandMeteor=(player.wandMeteor||0)+1;}},
+      // v6.9 NEW: 4 more upgrades — 64 total, each with a visible bolt / burn / freeze / poison-cloud effect.
+      { id:'poisonbloom', name:'毒雾绽放', desc:'中毒的怪兽死时爆开一团毒雾，旁边一圈怪也中毒并被拖慢', max:3, ico:'poison', apply(){ player.poisonBloom=(player.poisonBloom||0)+1;}},
+      { id:'sparkchain', name:'星火电弧', desc:'命中时有机会弹出一道小闪电，电到最近的另一只怪兽', max:3, ico:'bolt', apply(){ player.sparkChain=(player.sparkChain||0)+1;}},
+      { id:'bowfrost', weapon:'bow', name:'月弓寒霜', desc:'月光长弓的箭带寒气：怪兽被拖慢，还有机会被直接冻住', max:2, ico:'snow', apply(){ player.bowFrost=(player.bowFrost||0)+1;}},
+      { id:'hammerburn', weapon:'hammer', name:'糖锤焦香', desc:'糖果重锤砸中会留下焦香火焰，怪兽持续燃烧掉血', max:2, ico:'flame', apply(){ player.hammerBurn=(player.hammerBurn||0)+1;}}
     ];
     const UP_ICONS={
       star:'<svg viewBox="0 0 24 24" fill="#f0a91e"><path d="M12 2.5l2.6 6.2 6.7.5-5.1 4.4 1.6 6.5L12 16.6l-5.8 3.5 1.6-6.5L2.7 9.2l6.7-.5z"/></svg>',
@@ -4037,24 +4174,33 @@ if(ud.icoFreeze) ud.icoFreeze.visible=true;
 } else if(m.stunT>0){
 setTint(0xdff4ff, 0.8+0.4*Math.sin(G.time*24));
 if(ud.icoStun) ud.icoStun.visible=true;
+} else if((m.rootT||0)>0){ // v6.8: root finally gets its own tint + icon — it had neither
+setTint(0x2f9e44, 0.5+0.2*Math.sin(G.time*7));
+if(mat) mat.color.copy(base).multiplyScalar(0.8);
+if(ud.icoRoot) ud.icoRoot.visible=true;
 } else if(m.burnT>0){
 setTint(0xff6a2a, 0.55+0.3*Math.sin(G.time*11));
 if(mat) mat.color.copy(base).multiplyScalar(0.72);
 if(ud.icoBurn) ud.icoBurn.visible=true;
 } else if(m.slowT>0){
 setTint(0x2f6bc4, 0.35);
-if(ud.icoFreeze) ud.icoFreeze.visible=true;
+if(ud.icoSlow) ud.icoSlow.visible=true; // v6.8: slow gets its own wind icon, not the snowflake
 }
 // v6.5 poison: sickly green pulse + poison icon, layered over the base tint
 if(m.poisonT>0){
 if(mat){ mat.emissive.setHex(0x2f9e44); mat.emissiveIntensity=0.4+0.25*Math.sin(G.time*7); }
 if(ud.icoPoison) ud.icoPoison.visible=true;
 }
-if(ud.vines) ud.vines.visible=(m.rootT||0)>0;
+if(ud.vines){ ud.vines.visible=(m.rootT||0)>0;
+  // v6.8: rooted monsters keep puffing green spores, so the root reads even at a glance
+  if(ud.vines.visible && Math.random()<0.3) particles.burst(m.pos.x+rand(-0.4,0.4),0.35,m.pos.z+rand(-0.4,0.4),0x58d68f,1,0.7,0.4,0.9);
+}
 if(m.frozen<=0 && m.slowT<=0 && ud.icoFreeze) ud.icoFreeze.visible=false;
 if(m.stunT<=0 && ud.icoStun) ud.icoStun.visible=false;
 if(m.burnT<=0 && ud.icoBurn) ud.icoBurn.visible=false;
 if(m.poisonT<=0 && ud.icoPoison) ud.icoPoison.visible=false;
+if((m.rootT||0)<=0 && ud.icoRoot) ud.icoRoot.visible=false;
+if(m.slowT<=0 && ud.icoSlow) ud.icoSlow.visible=false;
 // attached status props: ice shell / body flames / circling stun stars
 if(ud.aura) ud.aura.material.opacity=0.14+0.05*Math.sin(G.time*3+(m.phase||0)*7);
 if(ud.iceShell) ud.iceShell.visible=m.frozen>0;
@@ -4062,7 +4208,7 @@ if(ud.flames) ud.flames.forEach((f,i)=>{ f.visible=m.burnT>0; if(f.visible){ con
 if(ud.stunStars){ const on=m.stunT>0; ud.stunStars.visible=on;
   if(on){ ud.stunStars.children.forEach((st,i)=>{ const a=G.time*4.2+i*(TAU/3); st.position.set(Math.cos(a)*0.36,Math.sin(G.time*5+i*1.7)*0.05,Math.sin(a)*0.36); st.rotation.z=G.time*3+i; });
     if(Math.random()<0.35) particles.burst(m.pos.x+rand(-0.4,0.4),m.pos.y+2.1,m.pos.z+rand(-0.4,0.4),0xfff3a0,1,0.8,0.25,0.4); } }
-if(m.burnT<=0 && m.frozen<=0 && m.stunT<=0 && m.slowT<=0 && !(m.poisonT>0)){
+if(m.burnT<=0 && m.frozen<=0 && m.stunT<=0 && m.slowT<=0 && (m.rootT||0)<=0 && !(m.poisonT>0)){ // v6.8: reset must not fire while rooted
 if(mat){ mat.color.copy(base); mat.emissive.setHex(ud.origColor||0xffffff); mat.emissiveIntensity=0.06+m.flash*0.75;}
 if(coreMat){ coreMat.emissive.setHex(bossDef().color); coreMat.emissiveIntensity=(m.phase2?0.65:0.35)+m.flash*0.8;}
 }
@@ -4116,7 +4262,23 @@ function updateMonsters(dt){
             .sort((a,b)=>a.pos.distanceTo(player.pos)-b.pos.distanceTo(player.pos)).slice(0,player.vineLv);
           near.forEach(t=>{ applyRoot(t,1.2+0.3*player.vineLv); applyPoison(t,5*player.vineLv,3);
             ringFx(t.pos.x,t.pos.z,0x58d68f,1.8); particles.burst(t.pos.x,0.5,t.pos.z,0x58d68f,7,2.2,0.45,1.8); });
-          if(near.length) AudioSys.zap();
+          if(near.length) AudioSys.vine(); // v6.8: vines finally sound like vines, not lightning
+        }
+      }
+      // v6.8 流星召唤: every 18s, 3 meteors fall on random monsters
+      if(player.starfall>0 && (G.mode==='playing'||G.mode==='guestplay')){
+        player.starfallT=(player.starfallT||0)-dt;
+        if(player.starfallT<=0){ player.starfallT=18;
+          const alive=monsters.filter(m=>!m.dead);
+          for(let k=0;k<3 && alive.length;k++){
+            const t=alive[randi(0,alive.length-1)]; if(!t||t.dead) continue;
+            spawnFadeSprite(t.pos.x,t.pos.y+2.2,t.pos.z,TEX.glowWarm,0xffd968,2.6,0.25,0);
+            ringFx(t.pos.x,t.pos.z,0xffd968,1.8);
+            particles.burst(t.pos.x,1.2,t.pos.z,0xffd968,12,4,0.5,1.8);
+            damageMonster(t, player.dmg*1.5*(1+0.5*player.starfall), 0, 0, false, null, null, true);
+            floatText(t.pos,'流星!','#ffd968',17);
+          }
+          if(alive.length) AudioSys.meteorCall();
         }
       }
       const targets=[player.pos];
@@ -4152,6 +4314,13 @@ spawnFadeSprite(m.pos.x+rand(-0.3,0.3),m.pos.y+0.7+rand(0,0.6),m.pos.z,TEX.poiso
 particles.burst(m.pos.x,m.pos.y+0.8,m.pos.z,0x58d68f,1,0.9,0.35,1.2);}
 m.poisonNumT=(m.poisonNumT||0)-dt;
 if(m.poisonNumT<=0 && m.poisonAcc>=1){ m.poisonNumT=0.5; floatText(m.pos,'-'+Math.round(m.poisonAcc),'#58d68f',13); m.poisonAcc=0;}
+if(m.hp<=0){ burnDead.push(m); continue;}
+}
+// v6.8 藤蔓绞杀: a rooted monster keeps taking vine damage while bound
+if(m.rootT>0 && (player.vineStrangle||0)>0){
+const rd=12*player.vineStrangle*dt; m.hp-=rd; m.rootAcc=(m.rootAcc||0)+rd;
+m.rootNumT=(m.rootNumT||0)-dt;
+if(m.rootNumT<=0 && m.rootAcc>=1){ m.rootNumT=0.5; floatText(m.pos,'-'+Math.round(m.rootAcc),'#58d68f',13); m.rootAcc=0;}
 if(m.hp<=0){ burnDead.push(m); continue;}
 }
 // frozen / stunned / rooted: speed 0 + whole-body tremble — reads in grayscale too
@@ -4428,13 +4597,56 @@ updateMonsterStatusFx(m);
           p.mesh.position.x+=rand(-0.07,0.07); p.mesh.position.y+=rand(-0.05,0.09); p.mesh.position.z+=rand(-0.07,0.07);
         } else if(p.fx==='slash'){ // 烈焰星剑: the slash wave EXPANDS as it travels
           p.mesh.scale.setScalar(1+p.age*2.3);
+        } else if(p.fx==='seed'){ // v6.8 藤蔓法杖: seeds wobble and drift down like falling seeds
+          const pa=Math.atan2(p.vx,p.vz);
+          p.mesh.position.x+=Math.cos(pa)*Math.sin(p.age*8)*0.1;
+          p.mesh.position.z-=Math.sin(pa)*Math.sin(p.age*8)*0.1;
+          p.mesh.position.y=1.05+Math.sin(p.age*6)*0.08;
+        } else if(p.fx==='shard'){ // v6.8 冰晶魔杖: the crystal weaves coldly side to side
+          p.mesh.position.y=1.05+Math.sin(p.age*10)*0.12;
         }
         if(p.fx==='arrow'){ p.mesh.rotation.y=Math.atan2(p.vx,p.vz); }
         else if(p.star){ p.star.rotation.z+=dt*p.spin; p.star.rotation.y+=dt*3; }
  if(QUALITY[quality].glowSprites && Math.random()<0.7){
-// trail character per weapon: bolt crackles dense, bubbles drift fat
+// v6.8: every weapon's TRAIL matches its description — lightning zigzags,
+// vine seeds shed green spores, ice shards shed cold crystals, flame leaves
+// embers, snow drifts, bubbles float fat, arrows streak thin, hammer thuds
+// pink, moonblade sweeps pale, star wand sparkles gold. Same burst pool,
+// different colour / size / life / jitter per weapon.
 const tr=p.trailCfg||{n:1,sz:0.25,spd:0.3};
-for(let k=0;k<tr.n;k++) particles.burst(p.pos.x+rand(-0.08,0.08),p.pos.y+rand(-0.05,0.05),p.pos.z+rand(-0.08,0.08),p.trail||0xffd968,1,tr.spd,0.35,tr.sz);
+const jx=()=>rand(-0.08,0.08);
+switch(p.fx){
+  case 'bolt': // 雷霆法杖: zigzag electric crackle, white-hot core + yellow sparks
+    for(let k=0;k<3;k++) particles.burst(p.pos.x+rand(-0.22,0.22),p.pos.y+rand(-0.12,0.12),p.pos.z+rand(-0.22,0.22),k===0?0xfffbe0:0xffd93c,1,0.7,0.22,0.34);
+    if(Math.random()<0.22) spawnBoltLine({x:p.pos.x,y:0,z:p.pos.z},{x:p.pos.x+rand(-0.9,0.9),y:0,z:p.pos.z+rand(-0.9,0.9)});
+    break;
+  case 'seed': // 藤蔓法杖: drifting green spores + leaf flecks, slow and low
+    for(let k=0;k<2;k++) particles.burst(p.pos.x+jx(),p.pos.y+rand(-0.15,0.05),p.pos.z+jx(),k?0x3fae4a:0x9fe8b0,1,0.35,0.6,0.3);
+    break;
+  case 'shard': // 冰晶魔杖: pale ice crystals, small, slow cold fall
+    for(let k=0;k<2;k++) particles.burst(p.pos.x+jx(),p.pos.y+rand(-0.1,0.1),p.pos.z+jx(),k?0xffffff:0x9adcff,1,0.3,0.55,0.22);
+    break;
+  case 'slash': // 烈焰星剑: rising orange embers
+    for(let k=0;k<2;k++) particles.burst(p.pos.x+jx(),p.pos.y+rand(0,0.15),p.pos.z+jx(),k?0xffd968:0xff8a3c,1,0.5,0.35,0.4);
+    break;
+  case 'flake': // 雪花折扇: slow lavender snow drift
+    for(let k=0;k<2;k++) particles.burst(p.pos.x+jx(),p.pos.y+rand(-0.05,0.12),p.pos.z+jx(),k?0xffffff:0xd9c4ff,1,0.25,0.8,0.32);
+    break;
+  case 'bubble': // 泡泡连射枪: fat slow soap bubbles
+    particles.burst(p.pos.x+jx(),p.pos.y+rand(-0.05,0.08),p.pos.z+jx(),0xbfe9ff,1,0.18,0.6,0.55);
+    break;
+  case 'arrow': // 月光长弓: thin cyan streak
+    particles.burst(p.pos.x,p.pos.y,p.pos.z,0x7cc6ff,1,0.2,0.22,0.16);
+    break;
+  case 'orb': // 糖果重锤: heavy pink puffs
+    for(let k=0;k<2;k++) particles.burst(p.pos.x+jx(),p.pos.y+jx(),p.pos.z+jx(),k?0xfff2b8:0xff7fab,1,0.3,0.4,0.45);
+    break;
+  case 'crescent': // 月刃回旋镖: pale moonlit sweep
+    for(let k=0;k<2;k++) particles.burst(p.pos.x+jx(),p.pos.y+jx(),p.pos.z+jx(),k?0xffffff:0xa8e6ff,1,0.4,0.4,0.38);
+    break;
+  default: // 星星法杖: gold sparkles
+    for(let k=0;k<tr.n;k++) particles.burst(p.pos.x+jx(),p.pos.y+rand(-0.05,0.05),p.pos.z+jx(),p.trail||0xffd968,1,tr.spd,0.35,tr.sz);
+}
 }
         let kill=p.life<=0||Math.hypot(p.pos.x,p.pos.z)>ARENA_R+4;
         if(!kill){
@@ -4526,8 +4738,8 @@ for(let k=0;k<tr.n;k++) particles.burst(p.pos.x+rand(-0.08,0.08),p.pos.y+rand(-0
         }
       } else {
         const p=player.pos;
-        const af=camera.aspect<1 ? clamp(1.02/camera.aspect,1,1.85) : (camera.aspect>1.5?1.18:1);
-        const back=10.4*af, up=10.2*Math.min(af,1.45);
+        const af=camera.aspect<1 ? clamp(1.02/camera.aspect,1,1.85) : (camera.aspect>1.5?1.3:1); // v6.8: 1.18 -> 1.3
+        const back=11.8*af, up=11.2*Math.min(af,1.45); // v6.8: pulled back 10.4 -> 11.8, up 10.2 -> 11.2
         target=new THREE.Vector3(p.x*0.92, up, p.z*0.92+back);
         look=new THREE.Vector3(p.x+Math.sin(player.face)*1.4, 0.8, p.z+Math.cos(player.face)*1.4);
       }
@@ -5178,6 +5390,7 @@ spawnMon(type,x,z){ const m=spawnMonster(type); if(m&&x!=null){ m.pos.set(x,0,z)
 monInfo(){ return monsters.map((m,i)=>({i,t:m.type,hp:Math.round(m.hp),maxHp:Math.round(m.maxHp),burnT:+((m.burnT||0).toFixed(2)),burnDps:m.burnDps||0,poisonT:+((m.poisonT||0).toFixed(2)),poisonDps:m.poisonDps||0,rootT:+((m.rootT||0).toFixed(2)),frozen:+((m.frozen||0).toFixed(2)),stunT:+((m.stunT||0).toFixed(2)),slowT:+((m.slowT||0).toFixed(2)),x:+m.pos.x.toFixed(1),z:+m.pos.z.toFixed(1)}));},
 setStatus(i,kind){ const m=monsters[i]; if(!m) return false;
 if(kind==='burn'){ m.burnT=5; m.burnDps=20;} else if(kind==='freeze'){ applyFreeze(m,5);} else if(kind==='stun'){ applyStun(m,5);} else if(kind==='slow'){ m.slowT=5; m.slowMul=0.4;} else if(kind==='poison'){ applyPoison(m,20,5);} else if(kind==='root'){ applyRoot(m,5);} return true;},
+zapSfx(){ AudioSys.zap(); }, vineSfx(){ AudioSys.vine(); }, // v6.8: audio debug hooks (zap/vine softening checks)
 weaponShot(id){ equipWeapon(id); input.fire=true; setTimeout(()=>{ input.fire=false;},700);},
 starRainState(){ return { active:starRain.length }; },
 playerStats(){ return { skillPower:+player.skillPower.toFixed(2), skillRange:+player.skillRange.toFixed(2), skillTargets:player.skillTargets||0, thunderEx:player.thunderEx||0, moonEx:player.moonEx||0, bowEx:player.bowEx||0, wandEx:player.wandEx||0, hammerEx:player.hammerEx||0, blasterEx:player.blasterEx||0, swordEx:player.swordEx||0, fanEx:player.fanEx||0, rainEx:player.rainEx||0, dashNova:player.dashNova||0, bloomShield:player.bloomShield||0, frostDash:player.frostDash, dashBuff:player.dashBuff, burnOnHit:player.burnOnHit, chain:player.chain, poisonOnHit:player.poisonOnHit||0, skyBolt:player.skyBolt||0, vineLv:player.vineLv||0, vineEx:player.vineEx||0, frostEx:player.frostEx||0, upgrades:player.upgrades};},
@@ -5198,7 +5411,7 @@ podiumVis(){ const p=decorGroup.getObjectByName('podium'), r=decorGroup.getObjec
         return { display:el.style.display, w:el.offsetWidth, h:el.offsetHeight,
           narrow:layer?layer.classList.contains('narrow'):null,
           bars:document.querySelectorAll('#hpBars .hpbar').length }; },
-version:'6.7'
+version:'6.9'
     };
     // auto-pick upgrade / enter portal while bot is on (checked via interval)
     setInterval(()=>{ if(G.bot&&G.mode==='upgrade') window.__SG.pickUpgrade(); if(G.bot&&G.mode==='portal') window.__SG.enterPortal(); },600);
