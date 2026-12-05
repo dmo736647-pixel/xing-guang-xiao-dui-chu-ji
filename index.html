@@ -662,7 +662,7 @@
 
       <!-- CAMP / MENU -->
       <div class="overlay" id="campOverlay">
-        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.5"><span class="vb-label">版本</span><span>v7.5</span></div>
+        <div class="version-badge" id="versionBadge" aria-label="当前版本 v7.6"><span class="vb-label">版本</span><span>v7.6</span></div>
         <div class="panel sheet">
           <h1>星光勇者<span class="t-star">小队</span></h1>
           <p class="tagline">星星徽记的小队，亮晶晶的星星弹——打跑夜里的捣蛋怪！</p>
@@ -692,7 +692,7 @@
             <b>武器：</b>打败 Boss 后在传送门前换武器（共 10 把，各有打法）<br/>
             <b>手机：</b>左摇杆移动，右按钮开火 / 闪避 / 大招<br/>
             <b>电脑：</b>WASD 移动，鼠标瞄准，左键蓄力，空格闪避，Shift 大招<br/>
-            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显 · v7.1 续：顶部单行并排不遮视野、波次横幅取消、传送门可“不换武器”、武器专属词条换武器也继承、打击音更响亮 · v7.2 续：顶部贴紧屏幕最上方零间隙、角色加靴子与裙摆、每把武器握持姿势各不相同、新增引力/震荡/风三条元素链（共 76 个） · v7.3 续：横屏提示改回中间小卡片、黑洞重做、武器更精致、冲击波/石刺/风刃/龙卷风打磨 · v7.4 续：旋转横屏下血条改回顶部短细条、Boss 条改回底部短条 · v7.5 续：改名《星光勇者小队》</span>
+            <span style="font-size:11px">开源致谢（均为 MIT 协议）：Boss 陨星登场与光束柱借鉴 Elemental Sandbox（achrefelouafi/LinearAbiltyCastingThreeJS，Cinder Fall / Nova Beam）· 方形像素击杀/金币/暴击爆裂与状态特效借鉴 pixelfx（patch-gg/pixelfx，像素字体未使用）· Three.js r160（MIT）· 音乐：Two Simple Game Music Loops（qubodup，CC0，OpenGameArt）· 打击/金币/冻结/Boss/电弧/光束音效由 Earshot（Leonxlnx/earshot，MIT）离线生成，其余音效与角色、场景均为代码生成 · 本版新增：摇杆加大、血量框移到顶部、视野更开阔；闪电/藤蔓等音效柔化；紧束等状态特效更明显，每种武器弹道各不相同；新增 8 个词条（共 60 个）· v6.8 续：v6.9 再加 4 个词条（毒雾绽放、星火电弧、月弓寒霜、糖锤焦香，共 64 个），英雄多了一颗伴飞小星星 · v7.0 续：顶部更干净、Boss 血条贴边、闪电音效重做、元素协同三阶（共 69 个）、元素特效更明显 · v7.1 续：顶部单行并排不遮视野、波次横幅取消、传送门可“不换武器”、武器专属词条换武器也继承、打击音更响亮 · v7.2 续：顶部贴紧屏幕最上方零间隙、角色加靴子与裙摆、每把武器握持姿势各不相同、新增引力/震荡/风三条元素链（共 76 个） · v7.3 续：横屏提示改回中间小卡片、黑洞重做、武器更精致、冲击波/石刺/风刃/龙卷风打磨 · v7.4 续：旋转横屏下血条改回顶部短细条、Boss 条改回底部短条 · v7.5 续：改名《星光勇者小队》 · v7.6 续：接入广告（阵亡看广告复活、结算奖励翻倍、切层间隙插屏）</span>
           </div>
           <div class="coop-box" id="coopBox">
             <div class="coop-grid">
@@ -763,6 +763,19 @@
         </div>
       </div>
 
+      <!-- AD REVIVE (only shown when TapTap ads are configured) -->
+      <div class="overlay hidden" id="reviveOverlay" style="background:rgba(24,18,60,.45)">
+        <div class="panel sheet" style="width:min(460px,94%); text-align:center">
+          <h1 style="font-size:34px">星光快熄灭啦</h1>
+          <p class="tagline">看完一段广告，就能以 50% 体力复活，并获得 2 秒护盾。每局只能复活一次。</p>
+          <div class="menu-btns">
+            <button class="btn btn-mint" id="btnAdRevive" style="display:none">看广告复活</button>
+            <button class="btn btn-ghost" id="btnSkipRevive">放弃，结算</button>
+          </div>
+          <p id="reviveAdStatus" style="min-height:20px;font-size:12px;color:var(--ink-soft);font-weight:700;margin:10px 0 0"></p>
+        </div>
+      </div>
+
       <!-- GAME OVER -->
       <div class="overlay hidden" id="overOverlay" style="background:rgba(24,18,60,.4)">
         <div class="panel sheet" style="width:min(560px,94%); text-align:center">
@@ -781,6 +794,7 @@
           </div>
           <p style="font-size:12px;color:var(--ink-soft);font-weight:700;margin:8px 0 0">把分数码发给队友，在营地“双人联机”里合入，就能凑小队总分。</p>
           <div class="menu-btns">
+            <button class="btn btn-mint" id="btnAdDouble" style="display:none">看广告，奖励翻倍</button>
             <button class="btn btn-coral" id="btnRestart">再来一局</button>
             <button class="btn btn-ghost" id="btnOverCamp">回营地</button>
           </div>
@@ -809,6 +823,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
        《星光勇者小队》 — cute 3D third-person arena, single file.
        All models / textures / sounds are generated in code.
        ============================================================ */
+    // Formal TapTap/Dirichlet ad unit IDs.
+    const TAPTAP_REWARDED_AD_UNIT_ID = '1081637';
+    const TAPTAP_INTERSTITIAL_AD_UNIT_ID = '1081641';
     const $ = id => document.getElementById(id);
     const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
     const lerp = (a,b,t)=>a+(b-a)*t;
@@ -1120,6 +1137,173 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if(this.musicTimer){ clearInterval(this.musicTimer); this.musicTimer=null; }
       }
     };
+
+    /* ---------------- TapTap ads (v7.6) ----------------
+       The host injects window.tap only inside TapTap. Invalid IDs and
+       ordinary browsers are both treated as "no ads": no ad objects are
+       created, rewarded buttons stay hidden, and interstitials never fire.
+       A rewarded callback succeeds only from onClose({isEnded:true}). */
+    const TapAd = (() => {
+      let rewardedAd = null, interstitialAd = null;
+      let rewardedReady = false, interstitialReady = false;
+      let rewardedPending = null, interstitialPending = null;
+      let lastInterstitialAt = 0;
+      const configured = id => typeof id === 'string' && /^\d+$/.test(id);
+      function setAudioMuted(on){
+        try{
+          if(AudioSys.master && AudioSys.ctx){
+            AudioSys.master.gain.setTargetAtTime(on ? 0 : (AudioSys.muted ? 0 : 0.5), AudioSys.ctx.currentTime, 0.03);
+          }
+        }catch(e){}
+      }
+      function preload(ad, kind){
+        if(!ad || typeof ad.load !== 'function') return;
+        try{
+          const p = ad.load();
+          if(p && p.catch) p.catch(() => {
+            if(kind === 'rewarded') rewardedReady = false;
+            else interstitialReady = false;
+          });
+        }catch(e){
+          if(kind === 'rewarded') rewardedReady = false;
+          else interstitialReady = false;
+        }
+      }
+      function finishRewarded(ok, reason){
+        const pending = rewardedPending;
+        if(!pending) return;
+        rewardedPending = null;
+        if(pending.loadTimer) clearTimeout(pending.loadTimer);
+        setAudioMuted(false);
+        try{ pending.done(!!ok, reason || ''); }catch(e){}
+      }
+      function finishInterstitial(ok, reason){
+        const pending = interstitialPending;
+        if(!pending) return;
+        interstitialPending = null;
+        if(pending.loadTimer) clearTimeout(pending.loadTimer);
+        setAudioMuted(false);
+        try{ pending.done(!!ok, reason || ''); }catch(e){}
+      }
+      function bindRewarded(ad){
+        if(typeof ad.onLoad === 'function') ad.onLoad(() => { rewardedReady = true; });
+        if(typeof ad.onError === 'function') ad.onError(() => {
+          rewardedReady = false;
+          finishRewarded(false, 'error');
+        });
+        if(typeof ad.onClose === 'function') ad.onClose(res => {
+          rewardedReady = false;
+          const ended = !!(res && res.isEnded);
+          finishRewarded(ended, ended ? 'ended' : 'closed');
+          preload(ad, 'rewarded');
+        });
+      }
+      function bindInterstitial(ad){
+        if(typeof ad.onLoad === 'function') ad.onLoad(() => { interstitialReady = true; });
+        if(typeof ad.onError === 'function') ad.onError(() => {
+          interstitialReady = false;
+          finishInterstitial(false, 'error');
+        });
+        if(typeof ad.onClose === 'function') ad.onClose(() => {
+          interstitialReady = false;
+          finishInterstitial(true, 'closed');
+          preload(ad, 'interstitial');
+        });
+      }
+      function ensureInit(){
+        const tap = (typeof window !== 'undefined') ? window.tap : null;
+        if(!tap) return false;
+        try{
+          if(!rewardedAd && configured(TAPTAP_REWARDED_AD_UNIT_ID) && typeof tap.createRewardedVideoAd === 'function'){
+            rewardedAd = tap.createRewardedVideoAd({ adUnitId: TAPTAP_REWARDED_AD_UNIT_ID });
+            bindRewarded(rewardedAd);
+            preload(rewardedAd, 'rewarded');
+          }
+        }catch(e){ rewardedAd = null; rewardedReady = false; }
+        try{
+          if(!interstitialAd && configured(TAPTAP_INTERSTITIAL_AD_UNIT_ID) && typeof tap.createInterstitialAd === 'function'){
+            interstitialAd = tap.createInterstitialAd({ adUnitId: TAPTAP_INTERSTITIAL_AD_UNIT_ID });
+            bindInterstitial(interstitialAd);
+            preload(interstitialAd, 'interstitial');
+          }
+        }catch(e){ interstitialAd = null; interstitialReady = false; }
+        return !!(rewardedAd || interstitialAd);
+      }
+      function rewardedAvailable(){ ensureInit(); return !!rewardedAd; }
+      function interstitialAvailable(){ ensureInit(); return !!interstitialAd; }
+      function interstitialDue(){
+        return interstitialAvailable() && !interstitialPending && Date.now() - lastInterstitialAt >= 120000;
+      }
+      function showRewarded(done){
+        if(typeof done !== 'function') done = () => {};
+        if(!rewardedAvailable() || rewardedPending){ done(false, 'unavailable'); return false; }
+        const pending = { done, shown:false, loadTimer:null };
+        rewardedPending = pending;
+        setAudioMuted(true);
+        const fail = reason => { if(rewardedPending === pending) finishRewarded(false, reason); };
+        const doShow = () => {
+          if(rewardedPending !== pending || pending.shown) return;
+          if(pending.loadTimer) clearTimeout(pending.loadTimer);
+          pending.shown = true;
+          try{
+            const p = rewardedAd.show();
+            if(p && p.catch) p.catch(() => fail('show-failed'));
+          }catch(e){ fail('show-failed'); }
+        };
+        if(rewardedReady) doShow();
+        else{
+          pending.loadTimer = setTimeout(() => fail('load-timeout'), 3000);
+          try{
+            const p = rewardedAd.load();
+            if(p && p.then) p.then(doShow).catch(() => fail('load-failed'));
+            else doShow();
+          }catch(e){ fail('load-failed'); }
+        }
+        return true;
+      }
+      function showInterstitialIfDue(done){
+        if(typeof done !== 'function') done = () => {};
+        if(!interstitialDue()){ done(false, 'not-due'); return false; }
+        const pending = { done, shown:false, loadTimer:null };
+        interstitialPending = pending;
+        setAudioMuted(true);
+        const fail = reason => { if(interstitialPending === pending) finishInterstitial(false, reason); };
+        const doShow = () => {
+          if(interstitialPending !== pending || pending.shown) return;
+          if(pending.loadTimer) clearTimeout(pending.loadTimer);
+          pending.shown = true;
+          lastInterstitialAt = Date.now();
+          try{
+            const p = interstitialAd.show();
+            if(p && p.catch) p.catch(() => fail('show-failed'));
+          }catch(e){ fail('show-failed'); }
+        };
+        if(interstitialReady) doShow();
+        else{
+          pending.loadTimer = setTimeout(() => fail('load-timeout'), 3000);
+          try{
+            const p = interstitialAd.load();
+            if(p && p.then) p.then(doShow).catch(() => fail('load-failed'));
+            else doShow();
+          }catch(e){ fail('load-failed'); }
+        }
+        return true;
+      }
+      function debugState(){
+        ensureInit();
+        return {
+          rewardedConfigured: configured(TAPTAP_REWARDED_AD_UNIT_ID),
+          interstitialConfigured: configured(TAPTAP_INTERSTITIAL_AD_UNIT_ID),
+          rewardedAvailable: !!rewardedAd,
+          interstitialAvailable: !!interstitialAd,
+          rewardedReady, interstitialReady,
+          rewardedBusy: !!rewardedPending,
+          interstitialBusy: !!interstitialPending,
+          lastInterstitialAt
+        };
+      }
+      return { init:ensureInit, rewardedAvailable, interstitialAvailable, interstitialDue, showRewarded, showInterstitialIfDue, debugState };
+    })();
 
     /* ---------------- THREE setup ---------------- */
     const ARENA_R = 26;
@@ -2708,6 +2892,7 @@ skill:{ name:'星河落雨', desc:'小泡举起法杖召唤星光之雨：锁定
       xp:0, level:1, teamBonus:0,
       spawnQueue:[], spawnTimer:0, aliveAtWaveStart:0, waveActive:false,
       shake:0, slowmo:0, hitstop:0, bot:false, botSkillT:0,
+      adReviveUsed:false, adDoubleUsed:false, runId:0,
       coop:{ role:null, pc:null, dc:null, open:false, guestInput:null, lastSnap:0, lastInputSend:0, remoteHero:null }
     };
     const player = {
@@ -3391,7 +3576,9 @@ if(near.length){ AudioSys.zap(); near.forEach(o=>{ spawnBoltLine(m.pos,o.pos); a
           particles.burst(player.pos.x,1.2,player.pos.z,0xff9d5c,30,4.4,0.9,2);
           updateHUD(); return;
         }
-        player.hp=0; gameOver();
+        player.hp=0;
+        if(canOfferAdRevive()) offerAdRevive();
+        else gameOver();
       }
     }
     // Hero skills — distinct per hero, same energy gate:
@@ -3845,10 +4032,23 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       removePortal();
       G.floor++;
       applyFloorTheme();
-      G.mode='playing';
-      toast('第 '+G.floor+' 层 · '+floorTheme().name);
-      startWave(G.wave+1);
-      if(G.coop.role==='host') setTimeout(()=>coopSend(hostSnapshot()),120);
+      const runId=G.runId;
+      const beginNextFloor=()=>{
+        if(runId!==G.runId || (G.mode!=='portal' && G.mode!=='adpause')) return;
+        G.mode='playing';
+        toast('第 '+G.floor+' 层 · '+floorTheme().name);
+        startWave(G.wave+1);
+        if(G.coop.role==='host') setTimeout(()=>coopSend(hostSnapshot()),120);
+      };
+      // Interstitials belong only in this floor-transition gap. Hold the
+      // next wave in adpause until the ad closes or fails, so combat never
+      // starts underneath it. Unavailable/no-tap/cooldown skip straight on.
+      if(!G.coop.role && TapAd.interstitialDue()){
+        G.mode='adpause';
+        TapAd.showInterstitialIfDue(()=>beginNextFloor());
+      }else{
+        beginNextFloor();
+      }
     }
 
     /* ---------------- upgrades ---------------- */
@@ -4079,7 +4279,120 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       const p=decorGroup.getObjectByName('podium'), r=decorGroup.getObjectByName('podRing');
       if(p) p.visible=v; if(r) r.visible=v;
     }
+    /* ---------------- rewarded-ad flow (v7.6) ---------------- */
+    function canOfferAdRevive(){
+      return G.mode==='playing' && !G.adReviveUsed && !G.coop.role && !G.coop.open && TapAd.rewardedAvailable();
+    }
+    function refreshAdDoubleButton(){
+      const btn=$('btnAdDouble');
+      if(!btn) return;
+      const show=G.mode==='over' && (G.score>0 || G.coins>0) && !G.coop.role && !G.coop.open && TapAd.rewardedAvailable();
+      btn.style.display=show ? '' : 'none';
+      btn.disabled=!!G.adDoubleUsed;
+      btn.textContent=G.adDoubleUsed ? '奖励已翻倍' : '看广告，奖励翻倍';
+    }
+    function offerAdRevive(){
+      G.mode='revive';
+      player.alive=false;
+      if(player.mesh) player.mesh.visible=false;
+      AudioSys.stopMusic();
+      const btn=$('btnAdRevive'), skip=$('btnSkipRevive'), status=$('reviveAdStatus');
+      btn.style.display='';
+      btn.disabled=false;
+      skip.disabled=false;
+      status.textContent='';
+      $('reviveOverlay').classList.remove('hidden');
+      $('hud').classList.remove('on');
+      updateHUD();
+    }
+    function skipAdRevive(){
+      if(G.mode!=='revive') return;
+      $('reviveOverlay').classList.add('hidden');
+      gameOver();
+    }
+    function reviveFromAd(){
+      $('reviveOverlay').classList.add('hidden');
+      G.mode='playing';
+      player.alive=true;
+      player.hp=Math.round(player.maxHp*0.5);
+      player.shieldT=Math.max(player.shieldT||0,2);
+      player.iframes=Math.max(player.iframes||0,2);
+      player.vel.set(0,0,0);
+      if(player.mesh) player.mesh.visible=true;
+      if(shieldMesh){
+        shieldMesh.visible=true;
+        shieldMesh.position.set(player.pos.x,1.0,player.pos.z);
+      }
+      $('hud').classList.add('on');
+      AudioSys.startMusic();
+      AudioSys.levelup();
+      floatText(player.pos,'广告复活!','#7cc6ff',24);
+      particles.burst(player.pos.x,1.2,player.pos.z,0x7cc6ff,30,4.4,0.9,2);
+      updateHUD();
+      checkPortraitHint();
+    }
+    function requestAdRevive(){
+      if(G.mode!=='revive' || G.adReviveUsed) return;
+      const runId=G.runId;
+      const btn=$('btnAdRevive'), skip=$('btnSkipRevive'), status=$('reviveAdStatus');
+      G.adReviveUsed=true;
+      btn.disabled=true;
+      skip.disabled=true;
+      status.textContent='广告加载中…';
+      TapAd.showRewarded((ok,reason)=>{
+        if(runId!==G.runId || G.mode!=='revive') return;
+        if(ok){
+          reviveFromAd();
+        }else{
+          $('reviveOverlay').classList.add('hidden');
+          gameOver();
+          toast(reason==='closed' ? '没看完广告，先结算啦' : '广告没加载出来，先结算啦');
+        }
+      });
+    }
+    function refreshSettlementRewards(){
+      const best=store.get('sg_best',0);
+      const isNew=G.score>best;
+      if(isNew) store.set('sg_best',G.score);
+      $('ovScore').textContent=G.score.toLocaleString();
+      $('newBestTag').classList.toggle('on',isNew);
+      const payload=btoa(unescape(encodeURIComponent(JSON.stringify({s:G.score,w:G.wave,h:player.kind,t:Date.now()}))));
+      $('myScoreCode').value='STAR-'+payload;
+      refreshCampStats();
+      updateHUD();
+    }
+    function requestAdDouble(){
+      if(G.mode!=='over' || G.adDoubleUsed || G.coop.role || G.coop.open) return;
+      const runId=G.runId;
+      const btn=$('btnAdDouble');
+      btn.disabled=true;
+      btn.textContent='广告加载中…';
+      $('btnRestart').disabled=true;
+      $('btnOverCamp').disabled=true;
+      $('btnCopyScore').disabled=true;
+      TapAd.showRewarded((ok,reason)=>{
+        if(runId!==G.runId || G.mode!=='over') return;
+        $('btnRestart').disabled=false;
+        $('btnOverCamp').disabled=false;
+        $('btnCopyScore').disabled=false;
+        if(ok){
+          G.adDoubleUsed=true;
+          G.score*=2;
+          G.coins*=2;
+          refreshSettlementRewards();
+          refreshAdDoubleButton();
+          toast('奖励翻倍啦！');
+        }else{
+          refreshAdDoubleButton();
+          toast(reason==='closed' ? '没看完广告，奖励没有翻倍' : '广告没加载出来，奖励没有翻倍');
+        }
+      });
+    }
     function startGame(coopRole){
+      TapAd.init();
+      G.runId++;
+      G.adReviveUsed=false;
+      G.adDoubleUsed=false;
       AudioSys.init(); AudioSys.startMusic();
       clearField();
       setPodiumVisible(false);
@@ -4106,6 +4419,7 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       G.mode='playing';
       $('campOverlay').classList.add('hidden');
       $('overOverlay').classList.add('hidden');
+      $('reviveOverlay').classList.add('hidden');
       $('pauseOverlay').classList.add('hidden');
       $('hud').classList.add('on');
       buildHearts(); updateHUD();
@@ -4120,18 +4434,17 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       AudioSys.gameover(); AudioSys.stopMusic();
       particles.burst(player.pos.x,1,player.pos.z,0xff9ecb,40,5,1,2);
       if(player.mesh) player.mesh.visible=false;
-      const best=store.get('sg_best',0), bestWave=store.get('sg_bestwave',0);
-      const isNew=G.score>best;
-      if(isNew) store.set('sg_best',G.score);
+      const bestWave=store.get('sg_bestwave',0);
       if(G.wave>bestWave) store.set('sg_bestwave',G.wave);
-      $('ovScore').textContent=G.score.toLocaleString();
       $('ovWave').textContent=G.wave;
       $('ovKills').textContent=G.kills;
       $('ovCombo').textContent=G.maxCombo;
-      $('newBestTag').classList.toggle('on',isNew);
       $('overSub').textContent = G.wave>=10 ? '太厉害啦，小队打到了第 '+G.wave+' 波！' : '小队累趴啦，补充点星光再来！';
-      const payload=btoa(unescape(encodeURIComponent(JSON.stringify({s:G.score,w:G.wave,h:player.kind,t:Date.now()}))));
-      $('myScoreCode').value='STAR-'+payload;
+      $('btnRestart').disabled=false;
+      $('btnOverCamp').disabled=false;
+      $('btnCopyScore').disabled=false;
+      refreshSettlementRewards();
+      refreshAdDoubleButton();
       setTimeout(()=>{ $('overOverlay').classList.remove('hidden'); $('hud').classList.remove('on'); checkPortraitHint(); },900);
       if(G.coop.open) coopSend({k:'over', score:G.score, wave:G.wave});
       refreshCampStats();
@@ -4156,6 +4469,7 @@ $('bossFill').style.background = b.phase2? 'linear-gradient(90deg,#ff3b30,#ff8a5
       if(G.coop.remoteHero){ G.coop.remoteHero.visible=false; }
       $('pauseOverlay').classList.add('hidden');
       $('overOverlay').classList.add('hidden');
+      $('reviveOverlay').classList.add('hidden');
       $('upgradeOverlay').classList.add('hidden');
       $('hud').classList.remove('on');
       $('campOverlay').classList.remove('hidden');
@@ -5834,6 +6148,9 @@ lockRingPool.update(dt);
       $('btnResume').addEventListener('click',()=>{ AudioSys.click(); resumeGame(); });
       $('btnQuitCamp').addEventListener('click',()=>{ AudioSys.click(); quitToCamp(); });
       $('btnRestart').addEventListener('click',()=>{ AudioSys.click(); const r=G.coop.role; startGame(r==='host'?'host':null); if(r==='host'){ coopSend({k:'start',hero:G.heroKind}); } });
+      $('btnAdRevive').addEventListener('click',()=>{ AudioSys.init(); AudioSys.click(); requestAdRevive(); });
+      $('btnSkipRevive').addEventListener('click',()=>{ AudioSys.click(); skipAdRevive(); });
+      $('btnAdDouble').addEventListener('click',()=>{ AudioSys.init(); AudioSys.click(); requestAdDouble(); });
       $('btnOverCamp').addEventListener('click',()=>{ AudioSys.click(); quitToCamp(); });
       $('btnCopyScore').addEventListener('click',()=>copyText('myScoreCode',null));
       $('btnMute').addEventListener('click',toggleMute);
@@ -5957,7 +6274,8 @@ podiumVis(){ const p=decorGroup.getObjectByName('podium'), r=decorGroup.getObjec
         return { display:el.style.display, w:el.offsetWidth, h:el.offsetHeight,
           narrow:layer?layer.classList.contains('narrow'):null,
           bars:document.querySelectorAll('#hpBars .hpbar').length }; },
-version:'7.5'
+      adState(){ return TapAd.debugState(); },
+version:'7.6'
     };
     // auto-pick upgrade / enter portal while bot is on (checked via interval)
     setInterval(()=>{ if(G.bot&&G.mode==='upgrade') window.__SG.pickUpgrade(); if(G.bot&&G.mode==='portal') window.__SG.enterPortal(); },600);
@@ -5968,6 +6286,7 @@ version:'7.5'
 
     /* ---------------- boot ---------------- */
     function boot(){
+      TapAd.init();
       buildTextures();
       buildMaterials();
       buildScene();
